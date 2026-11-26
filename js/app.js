@@ -95,13 +95,64 @@
     '<p class="feature-note">' + esc(F.note) + "</p>" +
     '<a class="h-btn" ' + ext(F.ctaUrl) + ">" + esc(F.ctaLabel) + " →</a></div>";
 
-  $("#newslist").innerHTML = D.news.map(function (n) {
-    var url = n.url || (n.page ? (find(n.page) || {}).url : "");
-    return '<article><div class="ph news-ph" aria-hidden="true">' + ICON("doc") + "</div><div>" +
-      '<span class="h-meta">' + esc([n.date, "Новини"].filter(Boolean).join(" · ")) + "</span>" +
-      "<h3>" + esc(n.title) + "</h3><p>" + esc(n.text) + "</p>" +
-      (url ? '<a class="rd" ' + ext(url) + ">" + esc(n.label || "Читати") + " →</a>" : "") + "</div></article>";
-  }).join("");
+  /* новини на головній збираються самі: новини сайту з датою (sections/news.js, поле date) +
+     дописи «Життя ліцею» з гугл-таблиці. Показуємо 3 найсвіжіші; data.js (news) - запасний варіант */
+  var MONTHS = ["січня", "лютого", "березня", "квітня", "травня", "червня", "липня", "серпня", "вересня", "жовтня", "листопада", "грудня"];
+  function uaDate(s) {   /* "10 вересня 2026" -> мітка часу */
+    var m = /(\d{1,2})\s+([^\s\d]+)\s+(\d{4})/.exec(s || ""), i = m ? MONTHS.indexOf(m[2].toLowerCase()) : -1;
+    return i < 0 ? 0 : new Date(+m[3], i, +m[1]).getTime();
+  }
+  function cut(t, n) {
+    t = String(t || "").replace(/https?:\/\/\S+/g, "").replace(/\s+/g, " ").trim();
+    return t.length > n ? t.slice(0, n).replace(/\s+\S*$/, "") + "…" : t;
+  }
+  var ownNews = (((window.SECTIONS || {}).news || {}).items || []).filter(function (it) { return it.date && !it.href; }).map(function (it) {
+    var p = it.date.split("-"), first = (it.blocks || []).filter(function (x) { return x.type === "text"; })[0];
+    return { t: new Date(+p[0], +p[1] - 1, +p[2]).getTime(), date: +p[2] + " " + MONTHS[+p[1] - 1] + " " + p[0], kind: "Новини",
+      title: it.title, text: cut(it.teaser || (first && first.text), 170), url: "news.html#" + it.id, label: it.label || "Читати" };
+  });
+  var lifeNews = [];
+  function drawNews() {
+    var all = ownNews.concat(lifeNews).sort(function (a, b) { return b.t - a.t; }).slice(0, 3);
+    if (!all.length) all = D.news.map(function (n) { return { date: n.date, kind: "Новини", title: n.title, text: n.text, url: n.url || (n.page ? (find(n.page) || {}).url : ""), label: n.label }; });
+    $("#newslist").innerHTML = all.map(function (n) {
+      var pic = n.img ? '<div class="ph news-ph has-img" aria-hidden="true"><img src="' + esc(n.img) + '" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer"></div>'
+        : '<div class="ph news-ph" aria-hidden="true">' + ICON(n.kind === "Новини" ? "doc" : "image") + "</div>";
+      return "<article>" + pic + "<div>" +
+        '<span class="h-meta">' + esc([n.date, n.kind].filter(Boolean).join(" · ")) + "</span>" +
+        "<h3>" + esc(n.title) + "</h3>" + (n.text ? "<p>" + esc(n.text) + "</p>" : "") +
+        (n.url ? '<a class="rd" ' + ext(n.url) + ">" + esc(n.label || "Читати") + " →</a>" : "") + "</div></article>";
+    }).join("");
+  }
+  drawNews();
+  /* дописи «Життя ліцею»: той самий запит і кеш, що на сторінці новин (2 хв) */
+  (function () {
+    var C = D.config || {}, feed = C.lifeEndpoint || C.reviewEndpoint || C.formEndpoint || "";
+    if (!feed || !/script\.google\.com/.test(feed) || !window.fetch) return;
+    var cached = null;
+    try { cached = JSON.parse(sessionStorage.getItem("l2life") || "null"); } catch (e) {}
+    var got = cached && Date.now() - cached.t < 2 * 60 * 1000 ? Promise.resolve(cached.list) :
+      Promise.race([
+        fetch(feed + (feed.indexOf("?") > -1 ? "&" : "?") + "action=life").then(function (r) { if (!r.ok) throw 0; return r.json(); }),
+        new Promise(function (_, no) { setTimeout(no, 20000); })
+      ]).then(function (list) {
+        if (!Array.isArray(list)) throw 0;
+        try { sessionStorage.setItem("l2life", JSON.stringify({ t: Date.now(), list: list })); } catch (e) {}
+        return list;
+      });
+    got.then(function (list) {
+      var IMG = /^https?:\/\/(drive\.google\.com\/(file|thumbnail|uc)|lh\d\.googleusercontent\.com)/i;
+      lifeNews = (list || []).slice(0, 6).map(function (p) {
+        var img = (p.photos || []).filter(function (u) { return IMG.test(u); })[0] || "";
+        /* нема фото, але є відео з YouTube - беремо його обкладинку */
+        var yt = !img && /(?:youtube\.com\/(?:watch\?(?:[^\s]*&)?v=|shorts\/|embed\/|live\/)|youtu\.be\/)([\w-]{11})/.exec((p.photos || []).join(" ") + " " + (p.text || ""));
+        if (yt) img = "https://i.ytimg.com/vi/" + yt[1] + "/hqdefault.jpg";
+        return { t: uaDate(p.date), date: p.date || "", kind: "Життя ліцею", title: p.title || "Життя ліцею", text: cut(p.text, 170),
+          url: "news.html#life", label: "Детальніше", img: img };
+      }).filter(function (n) { return n.t; });
+      drawNews();
+    }).catch(function () {});
+  })();
 
   $("#tiles").innerHTML = D.helpTiles.map(function (t) {
     var p = find(t[0]); if (!p) return "";
