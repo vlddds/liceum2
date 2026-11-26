@@ -38,6 +38,7 @@ window.SECTION = (function () {
         sub: "Плани та заходи бібліотеки",
         blocks: [
           { type: "docs", items: [
+            { title: "Місячник шкільної бібліотеки 2026–2027", url: drive("1n-3quTEM10NXf0Rez4cFmi-0TIDmlae4") },
             { title: "Місячник шкільної бібліотеки 2025–2026", url: drive("1lmimPLUi_ow9rN7JGLihVTTlTQdkYH6X") },
             { title: "Місячник шкільної бібліотеки 2024–2025", url: drive("1ZzGsLZluEjXHRlrHujnREvywxs-92sJM") },
             { title: "Місячник шкільної бібліотеки 2023–2024", url: drive("1_vo7r9ipRVmL4PmkTzJdgAk-bbrOp_or") },

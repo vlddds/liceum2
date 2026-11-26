@@ -30,6 +30,10 @@ window.SECTION = (function () {
             { title: "Розклад уроків 5–11 класів", url: drive("1ZdoUxiQVfWPx4Z-EJaQ7j01V_9jS1-Yj") },
             { title: "Розклад уроків педагогічного колективу", url: drive("1AqPbFzLcDhTbchec0yGIKbB7YSB5kolA") }
           ] },
+          { type: "heading", text: "Освітній процес в умовах воєнного стану" },
+          { type: "docs", items: [
+            { title: "Методичні рекомендації МОН щодо організації освітнього процесу в умовах воєнного стану", url: drive("1tDs6j34Xuk2_EDHggzBZWWJE3umnPeZA") }
+          ] },
           { type: "heading", text: "Структура 2025/2026 навчального року" },
           { type: "facts", items: [
             { label: "І семестр", value: "01 вересня – 26 грудня 2025" },
