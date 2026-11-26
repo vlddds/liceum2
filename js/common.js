@@ -58,6 +58,9 @@
   $("#f-addr").textContent = CONFIG.address;
   $("#f-mail").href = mailto; $("#f-mail").textContent = CONFIG.email;
   $("#year").textContent = new Date().getFullYear();
+  /* підпис розробника в підвалі: дрібно, тим самим кольором, без підкреслення */
+  if ($(".foot-bottom .copy")) $(".foot-bottom .copy").insertAdjacentHTML("beforeend",
+    ' · Сайт розробив <a class="dev" href="https://www.instagram.com/vldds/" target="_blank" rel="noopener" title="Розробка та підтримка сайту">Владислав Сидоров</a>');
   if ($("#f-fb")) $("#f-fb").href = CONFIG.facebook;
   if ($(".foot-print")) $(".foot-print").addEventListener("click", function () { window.print(); });
 
