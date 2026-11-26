@@ -58,9 +58,15 @@
   $("#f-addr").textContent = CONFIG.address;
   $("#f-mail").href = mailto; $("#f-mail").textContent = CONFIG.email;
   $("#year").textContent = new Date().getFullYear();
-  /* підпис розробника в підвалі: дрібно, тим самим кольором, без підкреслення */
-  if ($(".foot-bottom .copy")) $(".foot-bottom .copy").insertAdjacentHTML("beforeend",
-    ' · Сайт розробив <a class="dev" href="https://www.instagram.com/vldds/" target="_blank" rel="noopener" title="Розробка та підтримка сайту">Владислав Сидоров</a>');
+  /* підпис розробника в підвалі: окремим рядком під копірайтом, дрібно і приглушено */
+  var copy = $(".foot-bottom .copy");
+  if (copy) {
+    var legal = document.createElement("div");
+    legal.className = "foot-legal";
+    copy.parentNode.insertBefore(legal, copy);
+    legal.appendChild(copy);
+    legal.insertAdjacentHTML("beforeend", '<p class="dev-line">Сайт розробив <a class="dev" href="https://www.instagram.com/vldds/" target="_blank" rel="noopener" title="Розробка та підтримка сайту">Владислав Сидоров</a></p>');
+  }
   if ($("#f-fb")) $("#f-fb").href = CONFIG.facebook;
   if ($(".foot-print")) $(".foot-print").addEventListener("click", function () { window.print(); });
 

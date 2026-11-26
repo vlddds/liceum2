@@ -123,7 +123,9 @@ html.contrast .hd-cta{border:2px solid #000}
 .foot-name{font-family:var(--f-head);font-weight:700;font-size:20px;color:#fff}
 .foot-bottom{display:flex;flex-wrap:wrap;gap:12px 24px;justify-content:space-between;align-items:center;margin-top:40px;padding-top:24px;border-top:1px solid #22355C;font-size:13px}
 .foot-bottom .copy{margin:0;padding:0;border:0}
-.foot-bottom .dev{color:inherit;text-decoration:none}
+.foot-legal{display:flex;flex-direction:column;gap:5px}
+.foot-bottom .dev-line{margin:0;font-size:12px;letter-spacing:.01em;color:var(--on-dark-muted);opacity:.7}
+.foot-bottom .dev{color:inherit;text-decoration:none;font-weight:700}
 .foot-bottom .dev:hover{text-decoration:underline;text-underline-offset:3px}
 .foot-links{display:flex;gap:18px;flex-wrap:wrap}
 .foot-print{font:inherit;color:var(--on-dark-muted);background:none;border:0;padding:0;cursor:pointer;text-decoration:underline}
