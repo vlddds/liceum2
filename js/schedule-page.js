@@ -56,7 +56,7 @@
             Object.keys(grades).map(function (g) {
               return '<optgroup label="' + g + ' клас">' + grades[g].map(function (n) { return '<option value="' + esc(n) + '">' + esc(n) + "</option>"; }).join("") + "</optgroup>";
             }).join("") + "</select></div>" +
-          '<div class="rules-tabs" id="sch-days" role="tablist" aria-label="День тижня"></div>' +
+          '<div class="rules-tabs" id="sch-days" role="group" aria-label="День тижня"></div>' +
           '<div id="sch-body"></div>' +
         "</div>" +
         '<aside class="sch-side"><h2>Розклад дзвінків</h2><ol class="sch-bells" id="sch-bells"></ol>' +
@@ -67,7 +67,7 @@
       "</div></div></section>";
 
   $("#sch-days").innerHTML = DAYS.map(function (d, i) {
-    return '<button type="button" class="chip" role="tab" data-d="' + i + '" aria-pressed="false">' + d + (i === wd ? " · сьогодні" : "") + "</button>";
+    return '<button type="button" class="chip" data-d="' + i + '" aria-pressed="false">' + d + (i === wd ? " · сьогодні" : "") + "</button>";
   }).join("");
 
   /* що зараз: урок чи перерва */

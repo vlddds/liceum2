@@ -116,7 +116,7 @@
     var all = ownNews.concat(lifeNews).sort(function (a, b) { return b.t - a.t; }).slice(0, 3);
     if (!all.length) all = D.news.map(function (n) { return { date: n.date, kind: "Новини", title: n.title, text: n.text, url: n.url || (n.page ? (find(n.page) || {}).url : ""), label: n.label }; });
     $("#newslist").innerHTML = all.map(function (n) {
-      var pic = n.img ? '<div class="ph news-ph has-img" aria-hidden="true"><img src="' + esc(n.img) + '" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer"></div>'
+      var pic = n.img ? '<div class="ph news-ph has-img" aria-hidden="true"><img src="' + esc(L.gsize(n.img, 320)) + '" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer"></div>'
         : '<div class="ph news-ph" aria-hidden="true">' + ICON(n.kind === "Новини" ? "doc" : "image") + "</div>";
       return "<article>" + pic + "<div>" +
         '<span class="h-meta">' + esc([n.date, n.kind].filter(Boolean).join(" · ")) + "</span>" +

@@ -124,7 +124,7 @@
 
   function item(p, i) {
     var tilt = TILT[i % TILT.length], cap = esc(p.caption);
-    var img = '<img src="' + esc(p.src) + '" alt="' + cap + '"' + L.imgSize(p.src) + ' loading="lazy" decoding="async" draggable="false"' +
+    var img = '<img src="' + esc(L.gsize(p.src, 800)) + '" alt="' + cap + '"' + L.imgSize(p.src) + ' loading="lazy" decoding="async" draggable="false"' +
       (/^https?:/i.test(p.src) ? ' referrerpolicy="no-referrer"' : "") + ">";   /* Google Фото без цього не віддає картинку */
     if (p.kind === "pol") {
       /* рамку полароїда беремо одного з трьох форматів (3:4, квадрат, 4:3) - так полароїди в ряду однакові, а зайве по краях трохи обрізається */

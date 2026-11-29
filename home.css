@@ -37,6 +37,7 @@ html.dark .h-btn:not(.ghost):hover{background:var(--accent-soft);border-color:va
   display:flex;flex-direction:column;justify-content:space-between;gap:36px}
 .h-hero-num{position:absolute;right:-60px;bottom:-90px;font-family:var(--f-head);font-weight:800;font-size:420px;line-height:1;color:var(--brand-soft);pointer-events:none;user-select:none}
 .h-hero-main>*:not(.h-hero-num){position:relative}
+.h-hero-num::before{content:"2"}
 .h-badges{display:flex;flex-wrap:wrap;gap:8px}
 .h-badge{font-weight:600;font-size:13px;padding:6px 12px;border-radius:var(--r-pill);border:1px solid var(--brand-line)}
 .h-badge.acc{background:var(--accent);color:var(--navy-deep);border-color:var(--accent);font-weight:800}
