@@ -1,10 +1,14 @@
-/* меню їдальні, дані в menu.js */
+/* меню їдальні: з гугл-таблиці (аркуш «Меню»), а поки не прийшло чи якщо там порожньо - з menu.js */
 (function () {
   "use strict";
 
-  var M = window.MENU, L = window.L2;
-  if (!M || !L) { if (window.console) console.error("Не завантажено js/common.js або js/menu.js"); return; }
+  var BASE = window.MENU, L = window.L2;
+  if (!BASE || !L) { if (window.console) console.error("Не завантажено js/common.js або js/menu.js"); return; }
   var $ = L.$, $$ = L.$$, esc = L.esc, ICON = L.ICON, restart = L.restart, reduce = L.reduce, plural = L.plural;
+  window.addEventListener("afterprint", function () { document.body.classList.remove("mn-printing"); });
+  var picked = null;   /* день, який людина вибрала сама - не скидаємо, коли меню оновиться */
+
+  function build(M) {
 
   var DAYS = ["Понеділок", "Вівторок", "Середа", "Четвер", "П'ятниця"];
   var SHORT = ["Пн", "Вт", "Ср", "Чт", "Пт"];
@@ -14,7 +18,7 @@
   var now = new Date(); now.setHours(0, 0, 0, 0);
   var wd = (now.getDay() + 6) % 7;            /* 0 - понеділок, 6 - неділя */
   var weekend = wd > 4;
-  var day = weekend ? 0 : wd;
+  var day = picked != null ? picked : weekend ? 0 : wd;
   var age = 0; try { age = +localStorage.getItem(KEY) || 0; } catch (e) {}
   if (!M.ages[age]) age = 0;
 
@@ -53,7 +57,7 @@
   $("#main").innerHTML =
     '<section class="hero t-hero on-dark" aria-labelledby="h1"><div class="hero-bg" aria-hidden="true"><span class="num">' + (day + 1) + "</span></div>" +
     '<div class="wrap hero-in"><nav class="crumbs" aria-label="Ви тут"><a href="index.html">Головна</a><span aria-hidden="true">/</span><a href="services.html">Сервіси та служби</a><span aria-hidden="true">/</span><span aria-current="page">Меню їдальні</span></nav>' +
-    '<h1 id="h1">Меню їдальні</h1><p class="hero-sub">' + esc(W.season || "Меню на тиждень") + " · " + esc(W.title) + ". Оберіть день і вікову групу — покажемо страви та вихід порцій.</p></div></section>" +
+    '<h1 id="h1">Меню їдальні</h1><p class="hero-sub">' + esc([W.season, W.title].filter(Boolean).join(" · ") || "Меню на тиждень") + ". Оберіть день і вікову групу — покажемо страви та вихід порцій.</p></div></section>" +
     '<section class="sec alt sp-sec" aria-label="Меню"><div class="wrap">' +
       '<div class="sch-now mn-now" id="mn-now"></div>' +
       '<div class="mn-bar">' +
@@ -103,8 +107,8 @@
     }).join("");
   }
 
-  $("#mn-days").addEventListener("click", function (e) { var c = e.target.closest(".chip"); if (c) { day = +c.getAttribute("data-d"); render(true); } });
-  $("#mn-week").addEventListener("click", function (e) { var li = e.target.closest("li"); if (li) { day = +li.getAttribute("data-d"); render(true); } });
+  $("#mn-days").addEventListener("click", function (e) { var c = e.target.closest(".chip"); if (c) { day = picked = +c.getAttribute("data-d"); render(true); } });
+  $("#mn-week").addEventListener("click", function (e) { var li = e.target.closest("li"); if (li) { day = picked = +li.getAttribute("data-d"); render(true); } });
   $(".mn-age").addEventListener("click", function (e) {
     var c = e.target.closest(".chip"); if (!c) return;
     age = +c.getAttribute("data-a");
@@ -113,16 +117,28 @@
     render(true);
   });
   $("#mn-print").addEventListener("click", function (e) { e.preventDefault(); document.body.classList.add("mn-printing"); window.print(); });
-  window.addEventListener("afterprint", function () { document.body.classList.remove("mn-printing"); });
 
   /* табличка на весь тиждень, тільки для друку */
   var pt = document.createElement("div");
   pt.className = "mn-printable";
-  pt.innerHTML = "<h2>" + esc(W.season || "Меню") + " · " + esc(W.title) + "</h2>" + DAYS.map(function (d, i) {
+  pt.innerHTML = "<h2>" + esc([W.season, W.title].filter(Boolean).join(" · ") || "Меню") + "</h2>" + DAYS.map(function (d, i) {
     return "<h3>" + d + '</h3><table><thead><tr><th>Страва</th><th>' + M.ages.map(esc).join("</th><th>") + "</th></tr></thead><tbody>" +
       (W.days[i] || []).map(function (x) { return "<tr><td>" + esc(x[0]) + "</td><td>" + esc(x[1]) + "</td><td>" + esc(x[2]) + "</td></tr>"; }).join("") + "</tbody></table>";
   }).join("");
   $("#main").appendChild(pt);
 
   renderWeek(); renderNow(); render(false);
+  }
+
+  build(BASE);
+  /* меню з таблиці: один тиждень, назва - з клітинки G1 */
+  var shown = "";
+  L.siteData(function (d) {
+    var m = d && d.menu;
+    if (!m || !m.days || !m.days.some(function (x) { return x.length; })) return;
+    var key = JSON.stringify(m);
+    if (key === shown) return;
+    shown = key;
+    build({ ages: BASE.ages, weeks: [{ title: "", season: m.title, days: m.days }], cycleStart: "" });
+  });
 })();
