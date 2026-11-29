@@ -512,3 +512,12 @@ html.contrast mark.ph{background:#FFE600;color:#000}
 html.dark .sch-changes{background:#3A3010;border-color:#6B5A1A;color:#FFE9A8}
 html.dark .sch-list li.sch-changed{background:#2E2710;border-color:#6B5A1A}
 
+/* календар: додати в мій календар */
+.cal-item{display:flex;flex-direction:column;gap:6px}
+.cal-add{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-left:22px;font-size:12px;color:var(--muted)}
+.cal-add .ic{width:14px;height:14px}
+.cal-add a,.cal-add button{font:inherit;font-weight:700;color:var(--navy-2);background:var(--tint);border:0;border-radius:99px;padding:3px 10px;cursor:pointer;text-decoration:none}
+.cal-add a:hover,.cal-add button:hover{background:var(--fill);color:#fff}
+.cal-all{width:100%;margin:6px 0 22px;justify-content:center}
+@media print{.cal-add,.cal-all{display:none}}
+

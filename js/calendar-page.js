@@ -46,6 +46,7 @@
         '<div class="club-filters cal-legend" id="cal-legend" role="group" aria-label="Типи подій"></div>' +
       "</div>" +
       '<aside class="cal-side"><h2>Найближчі події</h2><ul class="cal-list" id="cal-next-list"></ul>' +
+        '<button type="button" class="btn cal-all" id="cal-all">' + ICON("calendar") + "Додати всі події в мій календар</button>" +
         '<h2 id="cal-day-h" hidden></h2><ul class="cal-list" id="cal-day-list" hidden></ul></aside>' +
     "</div></section>";
 
@@ -53,10 +54,35 @@
     return '<button type="button" class="chip" aria-pressed="true" data-t="' + t + '"><i class="cal-dot" style="background:' + C.types[t].color + '"></i>' + esc(C.types[t].label) + "</button>";
   }).join("");
 
+  /* додати в календар: Google - посиланням, iPhone/Outlook - файлом .ics (події на цілий день) */
+  function ymd(d) { return key(d).replace(/-/g, ""); }
+  function next(d) { var n = new Date(d); n.setDate(n.getDate() + 1); return n; }
+  function gcal(e) {
+    return "https://calendar.google.com/calendar/render?action=TEMPLATE&text=" + encodeURIComponent(e.title) +
+      "&dates=" + ymd(e.start) + "/" + ymd(next(e.end)) + "&details=" + encodeURIComponent("Ліцей №2 Підгородненської міської ради · liceum2-pidhorodne.com.ua");
+  }
+  function icsText(list) {
+    function t(s) { return String(s).replace(/([\\;,])/g, "\\$1"); }
+    var now = new Date().toISOString().replace(/[-:]/g, "").replace(/\.\d+/, "");
+    return ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Liceum2 Pidhorodne//UK", "CALSCALE:GREGORIAN", "X-WR-CALNAME:Ліцей №2 · події"].concat(
+      [].concat.apply([], list.map(function (e) {
+        return ["BEGIN:VEVENT", "UID:" + ymd(e.start) + "-" + e.title.length + "-" + encodeURIComponent(e.title).slice(0, 40).replace(/%/g, "") + "@liceum2-pidhorodne.com.ua",
+          "DTSTAMP:" + now, "DTSTART;VALUE=DATE:" + ymd(e.start), "DTEND;VALUE=DATE:" + ymd(next(e.end)), "SUMMARY:" + t(e.title), "END:VEVENT"];
+      })), ["END:VCALENDAR"]).join("\r\n");
+  }
+  function download(list, name) {
+    var a = document.createElement("a");
+    a.href = URL.createObjectURL(new Blob([icsText(list)], { type: "text/calendar;charset=utf-8" }));
+    a.download = name; document.body.appendChild(a); a.click();
+    setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 1000);
+  }
   function item(e) {
     var when = e.end > e.start ? human(e.start) + " – " + human(e.end) : human(e.start);
     var inner = '<i class="cal-dot" style="background:' + C.types[e.type].color + '"></i><span><b>' + esc(e.title) + "</b><small>" + when + "</small></span>";
-    return "<li>" + (e.url ? '<a href="' + esc(e.url) + '">' + inner + "</a>" : "<div>" + inner + "</div>") + "</li>";
+    return '<li class="cal-item">' + (e.url ? '<a href="' + esc(e.url) + '">' + inner + "</a>" : "<div>" + inner + "</div>") +
+      '<span class="cal-add" aria-label="Додати в календар">' + ICON("calendar") +
+      '<a href="' + esc(gcal(e)) + '" target="_blank" rel="noopener" aria-label="Додати «' + esc(e.title) + '» в Google Календар">Google</a>' +
+      '<button type="button" data-ics="' + events.indexOf(e) + '" aria-label="Завантажити «' + esc(e.title) + '» для iPhone чи Outlook">iPhone / Outlook</button></span></li>';
   }
 
   /* сітка місяця */
@@ -101,6 +127,16 @@
     var t = b.getAttribute("data-t"); shown[t] = !shown[t];
     b.setAttribute("aria-pressed", shown[t] ? "true" : "false");
     render(false); upcoming();
+  });
+
+  /* .ics по одній події і всі майбутні разом (з урахуванням фільтра типів) */
+  $("#main").addEventListener("click", function (e) {
+    var b = e.target.closest("[data-ics]"); if (!b) return;
+    var ev = events[+b.getAttribute("data-ics")];
+    if (ev) download([ev], "liceum2-" + key(ev.start) + ".ics");
+  });
+  $("#cal-all").addEventListener("click", function () {
+    download(events.filter(function (e) { return shown[e.type] && e.end >= today; }), "liceum2-podii.ics");
   });
 
   render(false); upcoming();
