@@ -381,8 +381,20 @@
       '<g fill="' + LN + '" text-anchor="middle"><text x="200" y="234" font-size="23">Тут скоро буде фото</text><text x="200" y="264" font-size="17" class="cat-s">а поки що тут я</text></g>' +
       "</svg></span>";
   }
+  /* фото з Google потрібного розміру: напряму з googleusercontent (без переадресації й cookie Диска), ширина w пікселів */
+  function gsize(url, w) {
+    var m = /drive\.google\.com\/(?:thumbnail\?id=|file\/d\/|uc\?(?:export=\w+&)?id=)([\w-]{20,})/.exec(url || "");
+    if (m) return "https://lh3.googleusercontent.com/d/" + m[1] + "=w" + w;
+    if (/^https?:\/\/lh\d\.googleusercontent\.com\//.test(url || "")) return url.replace(/=[wsh]\d+[^/]*$/, "") + "=w" + w;
+    return url;
+  }
+  /* фото з img/gallery: на телефоні - копія 900 px з img/gallery/m/ */
+  function srcset(src, full) {
+    var m = /^img\/gallery\/([^/]+\.jpg)$/.exec(src || "");
+    return m ? ' srcset="img/gallery/m/' + m[1] + " 900w, " + src + ' 1536w" sizes="' + (full ? "100vw" : "(max-width: 760px) 100vw, 640px") + '"' : "";
+  }
   function photoHTML(p, i, lazy) {
-    if (p && p.src) return '<img src="' + esc(p.src) + '" alt="' + esc(p.caption || "") + '"' + imgSize(p.src) +
+    if (p && p.src) return '<img src="' + esc(p.src) + '"' + srcset(p.src, lazy === false) + ' alt="' + esc(p.caption || "") + '"' + imgSize(p.src) +
       (/^https?:/i.test(p.src) ? ' referrerpolicy="no-referrer"' : "") +
       (lazy === "high" ? ' fetchpriority="high" decoding="async"' : lazy ? ' loading="lazy" decoding="async"' : "") + ">";
     return catBox();
@@ -438,7 +450,7 @@
     var n = lbItems.length;
     lbAt = (i + n) % n;
     var p = lbItems[lbAt];
-    $(".lb-img", lb).innerHTML = photoHTML(p, lbAt, false);
+    $(".lb-img", lb).innerHTML = photoHTML(p && p.src ? { src: gsize(p.src, 1600), caption: p.caption } : p, lbAt, false);
     $(".lb-cap", lb).textContent = p.caption || "";
     $(".lb-pos", lb).textContent = n > 1 ? (lbAt + 1) + " / " + n : "";
     $$(".lb-nav", lb).forEach(function (b) { b.hidden = n < 2; });
@@ -876,5 +888,5 @@
 
   window.L2 = { $: $, $$: $$, esc: esc, ICON: ICON, restart: restart, plural: plural,
     reduce: reduce, mailto: mailto, openGame: openGame,
-    photoHTML: photoHTML, imgSize: imgSize, siteData: siteData, lightbox: lightbox, postForm: postForm, rail: rail, lightboxOpen: function () { return !!(lb && lb.open); }, bunny: cat };
+    photoHTML: photoHTML, imgSize: imgSize, siteData: siteData, gsize: gsize, lightbox: lightbox, postForm: postForm, rail: rail, lightboxOpen: function () { return !!(lb && lb.open); }, bunny: cat };
 })();

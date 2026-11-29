@@ -102,7 +102,7 @@
       (vids.length && window.L2B ? '<div class="life-vids">' + window.L2B.render([{ type: "videos", items: vids.map(function (id) { return { title: p.title || "Відео", yt: id }; }) }]) + "</div>" : "") +
       (ph.length ? '<div class="life-ph n' + Math.min(ph.length, 4) + '">' + ph.slice(0, 4).map(function (src, i) {
         return '<button type="button" class="gal-item" data-k="' + k + '" data-i="' + i + '" aria-label="Відкрити фото ' + (i + 1) + " з " + ph.length + '">' +
-          L.photoHTML({ src: src, caption: p.title || "" }, i, true) +
+          L.photoHTML({ src: L.gsize(src, 900), caption: p.title || "" }, i, true) +
           (i === 3 && more > 0 ? '<span class="life-more">+' + more + "</span>" : "") + "</button>";
       }).join("") + "</div>" : "") +
       '<div class="life-body">' + (p.date ? '<time class="life-date">' + esc(p.date) + "</time>" : "") +

@@ -347,20 +347,41 @@
      фото з Google (аркуш «Фото» в таблиці) - розмитий фон теж картинкою з no-referrer, інакше Google її не віддасть */
   function blur(src) {
     if (!src) return "";
-    return /^https?:/i.test(src)
-      ? '<img class="gal-blur" src="' + esc(src) + '" alt="" aria-hidden="true" referrerpolicy="no-referrer" loading="lazy" decoding="async">'
-      : '<span class="gal-blur" style="background-image:url(' + esc(src) + ')" aria-hidden="true"></span>';
+    if (/^https?:/i.test(src)) return '<img class="gal-blur" src="' + esc(L.gsize(src, 64)) + '" alt="" aria-hidden="true" referrerpolicy="no-referrer" loading="lazy" decoding="async">';
+    var m = /^img\/gallery\/([^/]+\.jpg)$/.exec(src);
+    return '<span class="gal-blur" style="background-image:url(' + esc(m ? "img/gallery/m/" + m[1] : src) + ')" aria-hidden="true"></span>';
   }
+  /* підпис уже видно під фото - у alt його не дублюємо (кнопка й так має опис) */
+  function slideImg(p, i, w) { return photoHTML({ src: L.gsize(p.src, w), caption: "" }, i, i === 0 ? "high" : true); }
   function render() {
     track.innerHTML = photos.map(function (p, i) {
       return '<li class="gal-slide" aria-roledescription="слайд" aria-label="' + (i + 1) + " з " + photos.length + '">' +
         '<button type="button" class="gal-item" data-k="' + i + '" aria-label="Відкрити фото: ' + esc(p.caption || "фото " + (i + 1)) + '">' +
-        blur(p.src) + photoHTML(p, i, i === 0 ? "high" : true) + (p.caption ? '<span class="gal-cap">' + esc(p.caption) + "</span>" : "") + "</button></li>";
+        (i > 1 ? lazySlide(blur(p.src) + slideImg(p, i, 1200)) : blur(p.src) + slideImg(p, i, 1200)) + (p.caption ? '<span class="gal-cap">' + esc(p.caption) + "</span>" : "") + "</button></li>";
     }).join("");
+    watchSlides();
     slides = $$(".gal-slide", track);
     grid();
   }
 
+  /* слайди далі другого: адреси фото в data-, ставимо їх, коли слайд от-от з'явиться */
+  function lazySlide(html) { return html.replace(/ (src|srcset)="/g, " data-$1=\"").replace(/background-image:url\(/g, "--bg:url("); }
+  var slideIO = null;
+  function wake(li) {
+    $$("[data-src],[data-srcset]", li).forEach(function (im) {
+      if (im.getAttribute("data-srcset")) { im.setAttribute("srcset", im.getAttribute("data-srcset")); im.removeAttribute("data-srcset"); }
+      if (im.getAttribute("data-src")) { im.setAttribute("src", im.getAttribute("data-src")); im.removeAttribute("data-src"); }
+    });
+    $$(".gal-blur[style*='--bg']", li).forEach(function (sp) { sp.style.backgroundImage = sp.style.getPropertyValue("--bg"); });
+  }
+  function watchSlides() {
+    if (slideIO) slideIO.disconnect();
+    if (!("IntersectionObserver" in window)) { $$(".gal-slide", track).forEach(wake); return; }
+    slideIO = new IntersectionObserver(function (en) {
+      en.forEach(function (x) { if (x.isIntersecting) { wake(x.target); slideIO.unobserve(x.target); } });
+    }, { root: track, rootMargin: "0px 100% 0px 100%" });
+    $$(".gal-slide", track).forEach(function (li, i) { if (i > 1) slideIO.observe(li); });
+  }
   function nearest() {
     var x = track.scrollLeft, best = 0, d = Infinity;
     slides.forEach(function (s, i) { var dd = Math.abs(s.offsetLeft - slides[0].offsetLeft - x); if (dd < d) { d = dd; best = i; } });
@@ -444,7 +465,7 @@
   function grid() {
     $("#h-photos").innerHTML = photos.slice(0, 7).map(function (p, i) {
       return '<li><button type="button" class="gal-item" data-k="' + i + '" aria-label="Відкрити фото на весь екран: ' + esc(p.caption || "фото " + (i + 1)) + '">' +
-        photoHTML(p, i, true) + (p.caption ? '<span class="gal-cap">' + esc(p.caption) + "</span>" : "") + "</button></li>";
+        photoHTML({ src: L.gsize(p.src, 700), caption: "" }, i, true) + (p.caption ? '<span class="gal-cap">' + esc(p.caption) + "</span>" : "") + "</button></li>";
     }).join("");
   }
   $("#h-photos").addEventListener("click", function (e) {

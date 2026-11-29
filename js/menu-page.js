@@ -61,7 +61,7 @@
     '<section class="sec alt sp-sec" aria-label="Меню"><div class="wrap">' +
       '<div class="sch-now mn-now" id="mn-now"></div>' +
       '<div class="mn-bar">' +
-        '<div class="rules-tabs" id="mn-days" role="tablist" aria-label="День тижня"></div>' +
+        '<div class="rules-tabs" id="mn-days" role="group" aria-label="День тижня"></div>' +
         '<div class="mn-age" role="group" aria-label="Вікова група">' + M.ages.map(function (a, i) {
           return '<button type="button" class="chip" data-a="' + i + '" aria-pressed="' + (i === age ? "true" : "false") + '">' + esc(a) + "</button>";
         }).join("") + "</div>" +
@@ -73,7 +73,7 @@
       "</div></div></section>";
 
   $("#mn-days").innerHTML = DAYS.map(function (d, i) {
-    return '<button type="button" class="chip" role="tab" data-d="' + i + '" aria-pressed="false">' + d + (!weekend && i === wd ? " · сьогодні" : "") + "</button>";
+    return '<button type="button" class="chip" data-d="' + i + '" aria-pressed="false">' + d + (!weekend && i === wd ? " · сьогодні" : "") + "</button>";
   }).join("");
 
   /* 2. вміст */

@@ -40,7 +40,7 @@
         '<input id="sp-q" type="search" placeholder="Знайти на сторінці" aria-label="Пошук на сторінці" autocomplete="off"></div>' +
         '<button class="btn" id="sp-all" type="button" aria-pressed="false">Розгорнути все</button>' : "") +
         '<button class="btn" id="sp-print" type="button" title="Надрукувати розділи, які зараз видно (з пошуком — лише знайдені)">' + ICON("doc") + "Друкувати</button></div>" +
-      '<div class="acc" id="acc">' + items.map(function (it) {
+      '<h2 class="sr">Розділи сторінки</h2><div class="acc" id="acc">' + items.map(function (it) {
         var ico = '<span class="ico">' + ICON(it.icon || "doc") + "</span>";
         if (it.href) {
           return '<div class="acc-item link" id="' + esc(it.id) + '"><h3><a class="acc-head" href="' + esc(it.href) + '">' + ico +
