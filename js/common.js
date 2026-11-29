@@ -109,6 +109,36 @@
     $("#notice-x", box).onclick = function () { box.hidden = true; try { localStorage.setItem("l2notice-x", n.text); } catch (e) {} };
   });
 
+  /* сайт як застосунок (sw.js): лише на справжньому сайті, на localhost не реєструємо, щоб не плутати перевірки */
+  if ("serviceWorker" in navigator && location.protocol === "https:") {
+    window.addEventListener("load", function () { navigator.serviceWorker.register("/sw.js").catch(function () {}); });
+  }
+  /* «Встановити на телефон»: Android/Chrome - системне вікно, iPhone - підказка, як додати на екран */
+  var installEvt = null, standalone = window.matchMedia && matchMedia("(display-mode: standalone)").matches || navigator.standalone;
+  window.addEventListener("beforeinstallprompt", function (e) { e.preventDefault(); installEvt = e; });
+  function installHelp() {
+    var ios = /iphone|ipad|ipod/i.test(navigator.userAgent), d = document.createElement("dialog");
+    d.className = "install-dlg"; d.setAttribute("aria-label", "Як встановити сайт на телефон");
+    d.innerHTML = '<button class="lb-x" type="button" aria-label="Закрити">' + ICON("close") + "</button>" +
+      "<h2>Сайт ліцею на екрані телефона</h2><p>Розклад і меню відкриватимуться одним дотиком, навіть без інтернету.</p><ol>" +
+      (ios ? "<li>Відкрийте сайт у <b>Safari</b>.</li><li>Натисніть <b>«Поділитися»</b> (квадрат зі стрілкою вгору).</li><li>Виберіть <b>«На початковий екран»</b> і натисніть <b>«Додати»</b>.</li>"
+           : "<li>Відкрийте меню браузера <b>⋮</b> (три крапки вгорі справа).</li><li>Виберіть <b>«Додати на головний екран»</b> або <b>«Встановити застосунок»</b>.</li><li>Підтвердіть <b>«Встановити»</b>.</li>") +
+      "</ol>";
+    document.body.appendChild(d);
+    d.addEventListener("close", function () { d.remove(); });
+    d.addEventListener("click", function (e) { if (e.target === d || e.target.closest(".lb-x")) d.close(); });
+    if (d.showModal) d.showModal(); else d.setAttribute("open", "");
+  }
+  if (!standalone && $(".foot-links")) {
+    var ib = document.createElement("button");
+    ib.type = "button"; ib.className = "foot-print foot-install"; ib.textContent = "Встановити на телефон";
+    ib.addEventListener("click", function () {
+      if (installEvt) { installEvt.prompt(); installEvt.userChoice.then(function () { installEvt = null; }); }
+      else installHelp();
+    });
+    $(".foot-links").insertBefore(ib, $(".foot-links").firstChild);
+  }
+
   if ($("#f-fb")) $("#f-fb").href = CONFIG.facebook;
   if ($(".foot-print")) $(".foot-print").addEventListener("click", function () { window.print(); });
 
