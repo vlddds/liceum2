@@ -1,4 +1,4 @@
-/* розклад уроків, дані в schedule.js */
+/* розклад уроків, дані в schedule.js; заміни - з гугл-таблиці (аркуш «Заміни») */
 (function () {
   "use strict";
 
@@ -16,6 +16,29 @@
   var day = wd < 5 ? wd : 0;
 
   function bellsFor(c) { return c && /^1-/.test(c) && S.bellsFirst ? S.bellsFirst : S.bells; }
+
+  /* заміни: [{ date: "РРРР-ММ-ДД", cls: "9-А, 9-Б" | "9" | "усі", lesson, subject, room, note }] */
+  var CH = [];
+  var MONTHS_G = ["січня", "лютого", "березня", "квітня", "травня", "червня", "липня", "серпня", "вересня", "жовтня", "листопада", "грудня"];
+  function norm(x) { return String(x || "").toUpperCase().replace(/[\s\-–]/g, "").replace(/A/g, "А").replace(/B/g, "В").replace(/C/g, "С"); }
+  function forClass(ch, c) {
+    if (!c) return false;
+    return String(ch.cls).split(/[,;]/).some(function (t) {
+      t = norm(t);
+      if (!t) return false;
+      if (/^(УСІ|ВСІ|УСІКЛАСИ)$/.test(t)) return true;
+      if (/^\d+$/.test(t)) return c.split("-")[0] === t;   /* "9" - уся паралель */
+      return t === norm(c);
+    });
+  }
+  function iso(d) { return d.getFullYear() + "-" + ("0" + (d.getMonth() + 1)).slice(-2) + "-" + ("0" + d.getDate()).slice(-2); }
+  /* дата вибраного дня цього тижня (у вихідні - наступного) */
+  function dateOfDay(i) { var d = new Date(); d.setHours(12, 0, 0, 0); d.setDate(d.getDate() - wd + i + (wd > 4 ? 7 : 0)); return d; }
+  function human(isoDate) { var p = isoDate.split("-"); return +p[2] + " " + MONTHS_G[+p[1] - 1]; }
+  function changeFor(c, dayIdx, lessonIdx) {
+    var dt = iso(dateOfDay(dayIdx));
+    return CH.filter(function (x) { return x.date === dt && +x.lesson === lessonIdx + 1 && forClass(x, c); })[0] || null;
+  }
 
   /* 1. сторінка */
   var grades = {};
@@ -59,6 +82,7 @@
         var s = mins(b[i][0]), e = mins(b[i][1]);
         if (m >= s && m < e) {
           var raw = cls && S.classes[cls].days[wd] ? S.classes[cls].days[wd][i] : "", lesson = Array.isArray(raw) ? raw[0] : raw;
+          var chNow = cls && changeFor(cls, wd, i); if (chNow && chNow.subject) lesson = chNow.subject + " (заміна)";
           html = '<span class="sch-num">' + (i + 1) + "</span><div><b>Зараз " + (i + 1) + "-й урок" + (lesson ? ": " + esc(lesson) : "") + "</b><small>" +
             b[i][0] + "–" + b[i][1] + " · до кінця " + (e - m) + " " + plural(e - m, "хвилина", "хвилини", "хвилин") + "</small></div>" +
             '<span class="sch-bar"><i style="width:' + Math.round((m - s) / (e - s) * 100) + '%"></i></span>';
@@ -86,6 +110,16 @@
   function filled(c) {
     return S.classes[c].days.some(function (d) { return d.some(function (l) { return Array.isArray(l) ? l[0] : l; }); });
   }
+  /* усі найближчі заміни класу одним блоком над розкладом */
+  function changesBox() {
+    var mine = CH.filter(function (x) { return forClass(x, cls); });
+    if (!mine.length) return "";
+    return '<div class="sch-changes" role="note"><h3>' + ICON("alert") + "Заміни для " + esc(cls) + "</h3><ul>" + mine.map(function (x) {
+      return "<li><b>" + human(x.date) + (x.date === iso(new Date()) ? " (сьогодні)" : "") + "</b>" +
+        (x.lesson ? " · " + x.lesson + "-й урок" : "") + (x.subject ? ": " + esc(x.subject) : "") + (x.room ? ", каб. " + esc(x.room) : "") +
+        (x.note ? (x.subject || x.lesson ? " — " : ": ") + esc(x.note) : "") + "</li>";
+    }).join("") + "</ul></div>";
+  }
   function render(animate) {
     $$("#sch-days .chip").forEach(function (c, i) { c.setAttribute("aria-pressed", i === day ? "true" : "false"); });
     var body = $("#sch-body"), b = bellsFor(cls);
@@ -94,8 +128,12 @@
     else {
       var lessons = S.classes[cls].days[day] || [];
       var most = Math.max.apply(null, S.classes[cls].days.map(function (d) { return d.length; }));
-      body.innerHTML = '<ol class="rule-list sch-list">' + b.slice(0, most || b.length).map(function (x, i) {
+      body.innerHTML = changesBox() + '<ol class="rule-list sch-list">' + b.slice(0, most || b.length).map(function (x, i) {
         var raw = lessons[i], l = Array.isArray(raw) ? raw[0] : raw, room = Array.isArray(raw) && raw[1] ? raw[1] : "";
+        var ch = changeFor(cls, day, i);
+        if (ch && (ch.subject || ch.note)) return '<li class="sch-changed"><p><b>' + esc(ch.subject || l || "—") + ' <span class="sch-tag">заміна</span></b><small>' +
+          (l && ch.subject && ch.subject !== l ? "<s>" + esc(l) + "</s> · " : "") + ((ch.room || room) ? '<span class="sch-room">каб. ' + esc(ch.room || room) + "</span> · " : "") +
+          x[0] + "–" + x[1] + (ch.note ? " · " + esc(ch.note) : "") + "</small></p></li>";
         return "<li" + (l ? "" : ' class="free"') + '><p><b>' + esc(l || "—") + "</b><small>" +
           (room ? '<span class="sch-room">каб. ' + esc(room) + "</span> · " : "") + x[0] + "–" + x[1] + "</small></p></li>";
       }).join("") + "</ol>";
@@ -117,4 +155,8 @@
 
   renderBells(); render(false); status();
   setInterval(status, 30000);
+  L.siteData(function (d) {
+    CH = (d && Array.isArray(d.changes)) ? d.changes : [];
+    render(false); status();
+  });
 })();

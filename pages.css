@@ -500,3 +500,15 @@ html.contrast mark.ph{background:#FFE600;color:#000}
 .logo-card p{margin:0 0 8px;color:var(--ink-2)}
 .logo-card p:last-child{margin-bottom:0}
 @media (max-width:640px){.logo-card{flex-direction:column;align-items:flex-start;padding:20px}.logo-card .l2-logo{width:88px;height:88px}}
+
+/* розклад: заміни уроків з гугл-таблиці */
+.sch-changes{margin:0 0 16px;padding:14px 18px;border-radius:18px;background:#FFF4CC;border:1px solid #F1D27A;color:#3A2A00}
+.sch-changes h3{display:flex;align-items:center;gap:8px;margin:0 0 6px;font-size:16px}
+.sch-changes h3 .ic{width:20px;height:20px;color:#8A6A00}
+.sch-changes ul{margin:0;padding:0 0 0 2px;list-style:none;display:grid;gap:4px;font-size:14px}
+.sch-list li.sch-changed{background:#FFF8E1;border-color:#F1D27A}
+.sch-tag{display:inline-block;margin-left:6px;padding:2px 8px;border-radius:99px;background:var(--accent);color:#2A1E00;font-size:11px;font-weight:800;vertical-align:middle}
+.sch-list s{opacity:.7}
+html.dark .sch-changes{background:#3A3010;border-color:#6B5A1A;color:#FFE9A8}
+html.dark .sch-list li.sch-changed{background:#2E2710;border-color:#6B5A1A}
+

@@ -67,6 +67,48 @@
     legal.appendChild(copy);
     legal.insertAdjacentHTML("beforeend", '<p class="dev-line">Сайт розробив <a class="dev" href="https://www.instagram.com/vldds/" target="_blank" rel="noopener" title="Розробка та підтримка сайту">Владислав Сидоров</a></p>');
   }
+  /* дані з гугл-таблиці для всіх сторінок: меню, заміни уроків, оголошення (.../exec?action=site).
+     cb(дані) викликається одразу з останніх збережених (якщо були), а потім ще раз, коли прийдуть свіжі й відрізняються.
+     Один запит на сторінку, свіжі дані - не частіше ніж раз на хвилину */
+  var siteP = null, SITE_KEY = "l2site";
+  function siteSaved() { try { return JSON.parse(localStorage.getItem(SITE_KEY) || "null"); } catch (e) { return null; } }
+  function siteData(cb) {
+    var saved = siteSaved(), feed = CONFIG.lifeEndpoint || CONFIG.reviewEndpoint || CONFIG.formEndpoint || "";
+    if (saved && saved.d) cb(saved.d);
+    if (!feed || !/script\.google\.com/.test(feed) || !window.fetch) return;
+    if (saved && Date.now() - saved.t < 60 * 1000) return;
+    if (!siteP) siteP = Promise.race([
+      fetch(feed + (feed.indexOf("?") > -1 ? "&" : "?") + "action=site").then(function (r) { if (!r.ok) throw 0; return r.json(); }),
+      new Promise(function (_, no) { setTimeout(no, 20000); })
+    ]).then(function (d) {
+      if (!d || typeof d !== "object") throw 0;
+      try { localStorage.setItem(SITE_KEY, JSON.stringify({ t: Date.now(), d: d })); } catch (e) {}
+      return d;
+    });
+    siteP.then(function (d) { if (!saved || JSON.stringify(saved.d) !== JSON.stringify(d)) cb(d); }).catch(function () {});
+  }
+
+  /* оголошення з аркуша «Оголошення»: жовта смуга вгорі кожної сторінки. Закрили - це оголошення більше не показуємо */
+  siteData(function (d) {
+    var n = d && d.notice, box = $("#notice");
+    if (!n || !n.text) { if (box && box.getAttribute("data-sheet")) box.hidden = true; return; }
+    var closed = ""; try { closed = localStorage.getItem("l2notice-x") || ""; } catch (e) {}
+    if (closed === n.text) return;
+    if (!box) {
+      box = document.createElement("div");
+      box.className = "notice"; box.id = "notice"; box.setAttribute("role", "status");
+      box.innerHTML = '<div class="wrap"><span id="notice-text"></span><a id="notice-link" href="#" hidden>Докладніше</a>' +
+        '<button type="button" id="notice-x" aria-label="Закрити повідомлення">×</button></div>';
+      document.body.insertBefore(box, document.body.firstChild);
+    }
+    box.setAttribute("data-sheet", "1");
+    $("#notice-text", box).textContent = n.text;
+    var a = $("#notice-link", box);
+    a.hidden = !n.url; if (n.url) { a.href = n.url; a.textContent = n.label || "Докладніше"; a.target = "_blank"; a.rel = "noopener"; }
+    box.hidden = false;
+    $("#notice-x", box).onclick = function () { box.hidden = true; try { localStorage.setItem("l2notice-x", n.text); } catch (e) {} };
+  });
+
   if ($("#f-fb")) $("#f-fb").href = CONFIG.facebook;
   if ($(".foot-print")) $(".foot-print").addEventListener("click", function () { window.print(); });
 
@@ -804,5 +846,5 @@
 
   window.L2 = { $: $, $$: $$, esc: esc, ICON: ICON, restart: restart, plural: plural,
     reduce: reduce, mailto: mailto, openGame: openGame,
-    photoHTML: photoHTML, imgSize: imgSize, lightbox: lightbox, postForm: postForm, rail: rail, lightboxOpen: function () { return !!(lb && lb.open); }, bunny: cat };
+    photoHTML: photoHTML, imgSize: imgSize, siteData: siteData, lightbox: lightbox, postForm: postForm, rail: rail, lightboxOpen: function () { return !!(lb && lb.open); }, bunny: cat };
 })();

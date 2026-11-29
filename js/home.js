@@ -95,9 +95,9 @@
     });
   })();
 
-  /* меню на сьогодні: головна страва дня з menu.js (у вихідні - на понеділок) */
-  (function () {
-    var M = window.MENU, el = $("#menu-dish");
+  /* меню на сьогодні: головна страва дня (у вихідні - на понеділок). Спершу з menu.js, потім з таблиці, якщо там є */
+  function menuDish(M) {
+    var el = $("#menu-dish");
     if (!el || !M || !M.weeks || !M.weeks.length) return;
     var now = new Date(), wd = (now.getDay() + 6) % 7, wi = 0;
     if (M.weeks.length > 1 && M.cycleStart) {   /* так само, як на сторінці меню */
@@ -108,7 +108,12 @@
     var day = M.weeks[wi].days[wd > 4 ? 0 : wd] || [];
     var main = day.filter(function (x) { return /курк|куряч|шніцел|м'яс|котлет|тефтел|гуляш|риб|минтай|хек|фріттат|омлет|запіканк|сирник/i.test(x[0]); })[0] || day[0];
     if (main) el.textContent = (wd > 4 ? "У понеділок: " : "Сьогодні: ") + main[0];
-  })();
+  }
+  menuDish(window.MENU);
+  L.siteData(function (d) {
+    var m = d && d.menu;
+    if (m && m.days && m.days.some(function (x) { return x.length; })) menuDish({ weeks: [{ days: m.days }] });
+  });
 
   /* три кластери (js/clusters.js) */
   (function () {
