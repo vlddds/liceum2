@@ -77,9 +77,11 @@
     return '<div class="field"><div class="box">' + control.replace(">", ' aria-describedby="e-' + id + '">') + '<label for="' + id + '">' + esc(label) + "</label></div>" +
       '<p class="err" id="e-' + id + '" aria-live="polite"></p></div>';
   }
+  /* вибір одного варіанта кнопками-чіпсами (звичайні radio, тож працює і з клавіатури) */
   function pick(id, label, list) {
-    return '<div class="field pr-pick"><label for="' + id + '">' + esc(label) + '</label><select id="' + id + '"><option value="">Оберіть…</option>' +
-      list.map(function (t) { return "<option>" + esc(t) + "</option>"; }).join("") + "</select></div>";
+    return '<fieldset class="pr-chips"><legend>' + esc(label) + ' <small>необов\'язково</small></legend><div>' + list.map(function (t) {
+      return '<label><input type="radio" name="' + id + '" value="' + esc(t) + '"><span>' + ICON("check") + esc(t) + "</span></label>";
+    }).join("") + "</div></fieldset>";
   }
   function src(t) { return t ? '<p class="pr-src">Джерело: ' + esc(t) + "</p>" : ""; }
 
@@ -132,9 +134,7 @@
           field("ask-name", "Як до вас звертатися", '<input id="ask-name" type="text" placeholder=" " autocomplete="name" maxlength="80">') +
           field("ask-mail", "Ваша електронна пошта", '<input id="ask-mail" type="email" placeholder=" " autocomplete="email" maxlength="120">') +
         "</div>" +
-        '<div class="pr-ask-row">' +
-          pick("ask-topic", "Тема", P.ask.topics) + pick("ask-class", "Клас дитини", P.ask.classes) +
-        "</div>" +
+        pick("ask-topic", "Тема запитання", P.ask.topics) + pick("ask-class", "Клас дитини", P.ask.classes) +
         field("ask-q", "Ваше запитання", '<textarea id="ask-q" rows="4" maxlength="1000" placeholder=" "></textarea>') +
         '<input type="text" name="website" class="hp" tabindex="-1" autocomplete="off" aria-hidden="true">' +
         '<label class="pr-agree"><input type="checkbox" id="ask-ok"><span>Погоджуюся, що ліцей використає мою пошту лише для відповіді на це запитання</span></label>' +
@@ -237,7 +237,8 @@
       $("#e-ask-ok").textContent = agree ? "" : "Без згоди ми не зможемо відповісти на пошту";
       if (bad) { $("#" + bad).focus(); return; }
       if (!agree) { $("#ask-ok").focus(); return; }
-      var topic = $("#ask-topic").value || "Без теми", cls = $("#ask-class").value || "клас не вказано";
+      var picked = function (n) { var r = $("input[name=" + n + "]:checked", form); return r ? r.value : ""; };
+      var topic = picked("ask-topic") || "Без теми", cls = picked("ask-class") || "клас не вказано";
       var data = { type: "message", website: form.website.value, name: $("#ask-name").value.trim(), contact: $("#ask-mail").value.trim(),
         message: "[Профільне навчання] " + topic + " · " + cls + "\n\n" + $("#ask-q").value.trim() };
       var btn = $("button[type=submit]", form), lbl = $(".lbl", btn);

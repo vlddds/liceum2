@@ -584,9 +584,20 @@ html.dark .pr-docs-ic{background:#3A1F1F;color:#FF8A80}
 .pr-ask-txt p{margin:0 0 14px;color:var(--ink-2)}
 .pr-ask-box .formcard,.pr-ask-box .sent{margin-top:0}
 .pr-ask-row{display:grid;grid-template-columns:1fr 1fr;gap:0 14px}
-.field.pr-pick label{position:static;transform:none;pointer-events:auto;display:block;font-size:.85rem;color:var(--muted);margin:0 0 4px 2px}
-.pr-pick select{width:100%;font:inherit;color:var(--ink);background:var(--surface);border:1.5px solid var(--line);border-radius:var(--r-m);padding:.8rem 1rem;cursor:pointer}
-.pr-pick select:focus{outline:none;border-color:var(--navy);box-shadow:0 0 0 4px rgba(31,58,120,.16)}
+.pr-ask-form .field label{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:calc(100% - 2.4rem)}
+.pr-chips{border:0;margin:.2rem 0 1.1rem;padding:0;min-width:0}
+.pr-chips legend{padding:0;margin:0 0 .55rem;font-size:.9rem;font-weight:700;color:var(--ink)}
+.pr-chips legend small{font-weight:500;color:var(--muted);font-size:.8rem;margin-left:.3rem}
+.pr-chips div{display:flex;flex-wrap:wrap;gap:.5rem}
+.pr-chips label{position:relative;cursor:pointer}
+.pr-chips input{position:absolute;opacity:0;width:1px;height:1px}
+.pr-chips span{display:inline-flex;align-items:center;gap:.35rem;padding:.55rem .95rem;border-radius:999px;border:1.5px solid var(--line);background:var(--surface);color:var(--ink-2);font-size:.92rem;font-weight:600;line-height:1.2;transition:background .2s,border-color .2s,color .2s,transform .15s}
+.pr-chips span .ic{width:0;height:16px;opacity:0;transition:width .2s,opacity .2s}
+.pr-chips label:hover span{border-color:var(--navy-2);color:var(--navy-2)}
+.pr-chips input:checked+span{background:var(--fill);border-color:var(--fill);color:#fff}
+.pr-chips input:checked+span .ic{width:16px;opacity:1}
+.pr-chips label:active span{transform:scale(.96)}
+.pr-chips input:focus-visible+span{outline:3px solid var(--sun);outline-offset:2px}
 .pr-agree{display:flex;gap:10px;align-items:flex-start;font-size:.92rem;color:var(--ink-2);cursor:pointer;margin:4px 0 0}
 .pr-agree input{width:20px;height:20px;flex:none;margin:1px 0 0;accent-color:var(--navy)}
 .pr-agree-err{margin:.3rem 0 0;min-height:1.2em;color:var(--bad);font-size:.88rem}
