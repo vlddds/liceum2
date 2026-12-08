@@ -43,6 +43,35 @@
     return '<section class="sec' + (alt ? " alt" : "") + ' pr-sec" id="' + id + '" aria-labelledby="h-' + id + '"><div class="wrap">' +
       '<p class="pr-kicker">' + esc(kicker) + '</p><h2 id="h-' + id + '">' + esc(title) + "</h2>" + body + "</div></section>";
   }
+  function plural(n, one, few, many) {
+    var a = n % 10, b = n % 100;
+    return a === 1 && b !== 11 ? one : a >= 2 && a <= 4 && (b < 12 || b > 14) ? few : many;
+  }
+  /* одне засідання: номер на стрічці, текст зліва, фото/документ справа */
+  function meeting(m, i) {
+    var media = (m.photos || []).map(function (p, k) {
+      return '<button type="button" class="gal-item pr-mt-ph' + (p.src.indexOf("strategy") > -1 ? " tall" : "") + '" data-gal="meet' + m.n + '" data-i="' + k + '">' +
+        L.photoHTML(p, k, true) + '<span class="pr-mt-zoom">' + ICON("search") + "</span></button>" + "<small>" + esc(p.caption) + "</small>";
+    }).join("");
+    return '<li class="pr-mt-i' + (i === 0 ? " is-new" : "") + '"><span class="pr-mt-n" aria-hidden="true">' + m.n + "</span>" +
+      '<article class="pr-mt-card' + (media ? " has-media" : "") + '"><div class="pr-mt-main">' +
+        '<div class="pr-mt-meta"><time>' + ICON("calendar") + esc(m.date) + "</time>" + (m.tag ? '<span class="pr-tag">' + esc(m.tag) + "</span>" : "") +
+          (i === 0 ? '<span class="pr-mt-last">Останнє</span>' : "") + "</div>" +
+        "<h3>" + esc(m.title) + "</h3>" +
+        '<ul class="pr-check">' + m.items.map(function (t) { return "<li>" + ICON("check") + "<span>" + esc(t) + "</span></li>"; }).join("") + "</ul>" +
+        (m.stages ? '<h4 class="pr-mt-h4">Етапи комунікації</h4><ol class="pr-mt-st">' + m.stages.map(function (s, k) {
+          return '<li><span class="pr-mt-st-n">' + (k + 1) + "</span><b>" + esc(s[0]) + "</b><span>" + esc(s[1]) + "</span></li>";
+        }).join("") + "</ol>" : "") +
+        (m.stats ? '<h4 class="pr-mt-h4">Цільові показники</h4><ul class="pr-mt-kpi">' + m.stats.map(function (s) {
+          return "<li><b>" + esc(s[0]) + "</b><span>" + esc(s[1]) + "</span></li>";
+        }).join("") + "</ul>" : "") +
+        (m.docs && m.docs.length ? '<ul class="pr-docs">' + m.docs.map(function (d) {
+          return '<li><a href="' + esc(d.url) + '" target="_blank" rel="noopener"><span class="pr-docs-ic">' + ICON("doc") + "</span><span><b>" + esc(d.title) + "</b>" +
+            (d.note ? "<small>" + esc(d.note) + "</small>" : "") + '</span><span class="pr-docs-go">Відкрити' + ICON("chev") + "</span></a></li>";
+        }).join("") + "</ul>" : "") +
+      "</div>" + (media ? '<div class="pr-mt-media">' + media + "</div>" : "") + "</article></li>";
+  }
+
   /* поле форми з плаваючим підписом, як на головній */
   function field(id, label, control) {
     return '<div class="field"><div class="box">' + control.replace(">", ' aria-describedby="e-' + id + '">') + '<label for="' + id + '">' + esc(label) + "</label></div>" +
@@ -86,16 +115,9 @@
 
     /* засідання */
     sec("meetings", "Робоча група", "Засідання робочої групи",
-      '<ol class="pr-meet">' + P.meetings.map(function (m) {
-        return '<li class="pr-card"><div class="pr-meet-h"><span class="pr-badge">' + m.n + '</span><div><time>' + esc(m.date) + "</time><h3>" + esc(m.title) + "</h3>" +
-          (m.tag ? '<span class="pr-tag">' + esc(m.tag) + "</span>" : "") + "</div></div>" +
-          '<ul class="pr-check">' + m.items.map(function (t) { return "<li>" + ICON("check") + "<span>" + esc(t) + "</span></li>"; }).join("") + "</ul>" +
-          (m.docs && m.docs.length ? '<ul class="pr-docs">' + m.docs.map(function (d) {
-            return '<li><a href="' + esc(d.url) + '" target="_blank" rel="noopener">' + ICON("doc") + "<span><b>" + esc(d.title) + "</b>" +
-              (d.note ? "<small>" + esc(d.note) + "</small>" : "") + "</span></a></li>";
-          }).join("") + "</ul>" : "") +
-          (m.photos && m.photos.length ? photos(m.photos, "meet" + m.n) : "") + "</li>";
-      }).join("") + "</ol>" +
+      '<p class="pr-mt-sum"><b>' + P.meetings.length + "</b> " + plural(P.meetings.length, "засідання", "засідання", "засідань") +
+        " · останнє — " + esc(P.meetings[P.meetings.length - 1].date) + "</p>" +
+      '<ol class="pr-mt">' + P.meetings.slice().reverse().map(meeting).join("") + "</ol>" +
       '<div class="pr-grid2"><div class="pr-card"><h3>Хто в групі</h3><ul class="pr-dl">' + P.group.members.map(function (x) { return "<li><b>" + esc(x[0]) + "</b><span>" + esc(x[1]) + "</span></li>"; }).join("") +
       '</ul></div><div class="pr-card"><h3>Що робить група</h3><ul class="pr-dl">' + P.group.tasks.map(function (x) { return "<li><b>" + esc(x[0]) + "</b><span>" + esc(x[1]) + "</span></li>"; }).join("") + "</ul></div></div>") +
 

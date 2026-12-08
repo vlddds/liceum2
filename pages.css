@@ -521,13 +521,65 @@ html.dark .sch-list li.sch-changed{background:#2E2710;border-color:#6B5A1A}
 .cal-all{width:100%;margin:6px 0 22px;justify-content:center}
 @media print{.cal-add,.cal-all{display:none}}
 
-/* профільне навчання: документи засідання і форма запитань для батьків */
-.pr-docs{list-style:none;margin:14px 0 0;padding:0;display:grid;gap:8px}
-.pr-docs a{display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:14px;background:var(--tint);color:var(--ink);text-decoration:none;transition:background .2s}
-.pr-docs a:hover{background:var(--line)}
-.pr-docs .ic{width:22px;height:22px;flex:none;color:var(--navy-2)}
+/* профільне навчання: засідання робочої групи - стрічка, нові зверху */
+.pr-mt-sum{margin:-.6rem 0 1.4rem;color:var(--muted);font-weight:600}
+.pr-mt-sum b{color:var(--navy-2);font-family:var(--f-head);font-size:1.15rem}
+.pr-mt{list-style:none;margin:0 0 2rem;padding:0;position:relative;display:grid;gap:1.4rem}
+.pr-mt::before{content:"";position:absolute;left:25px;top:30px;bottom:30px;width:2px;border-radius:2px;background:linear-gradient(var(--sun),var(--line) 40%)}
+.pr-mt-i{position:relative;padding-left:76px}
+.pr-mt-n{position:absolute;left:0;top:18px;width:52px;height:52px;border-radius:16px;display:grid;place-items:center;background:var(--surface);color:var(--navy-2);border:2px solid var(--line);font:700 1.4rem var(--f-head);z-index:1}
+.pr-mt-i.is-new .pr-mt-n{background:var(--fill);color:#fff;border-color:var(--fill);box-shadow:0 0 0 6px rgba(244,180,0,.28)}
+.pr-mt-card{background:var(--surface);border:1px solid var(--line);border-radius:var(--r-l);box-shadow:var(--sh1);padding:1.5rem 1.6rem;display:grid;gap:1.6rem;transition:box-shadow .25s,transform .25s}
+.pr-mt-card:hover{box-shadow:var(--sh2);transform:translateY(-2px)}
+.pr-mt-card.has-media{grid-template-columns:minmax(0,1fr) minmax(220px,320px)}
+.pr-mt-i.is-new .pr-mt-card{border-color:rgba(244,180,0,.55)}
+.pr-mt-meta{display:flex;flex-wrap:wrap;align-items:center;gap:.5rem .7rem;margin-bottom:.55rem}
+.pr-mt-meta time{display:inline-flex;align-items:center;gap:.4rem;font-size:.92rem;font-weight:700;color:var(--muted)}
+.pr-mt-meta time .ic{width:17px;height:17px}
+.pr-mt-last{padding:.2rem .65rem;border-radius:999px;background:var(--tint);color:var(--navy-2);font-size:.78rem;font-weight:800;text-transform:uppercase;letter-spacing:.05em}
+.pr-mt-card h3{margin:0 0 1rem;font-size:1.3rem}
+.pr-mt-h4{margin:1.4rem 0 .7rem;font-size:.8rem;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.pr-mt-st{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.7rem}
+.pr-mt-st li{position:relative;padding:.85rem .9rem .9rem;border-radius:14px;background:var(--tint);display:grid;gap:.2rem;align-content:start}
+.pr-mt-st-n{width:24px;height:24px;border-radius:8px;display:grid;place-items:center;background:var(--fill);color:#fff;font:700 .8rem var(--f-head);margin-bottom:.35rem}
+.pr-mt-st b{font-size:.9rem;color:var(--navy-2)}
+.pr-mt-st span:last-child{font-size:.88rem;color:var(--ink-2);line-height:1.4}
+.pr-mt-kpi{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.7rem}
+.pr-mt-kpi li{padding:.8rem .9rem;border-radius:14px;border:1px solid var(--line);display:grid;gap:.15rem}
+.pr-mt-kpi b{font:800 1.7rem/1 var(--f-head);color:var(--navy-2)}
+.pr-mt-kpi li:nth-child(2) b{color:var(--pr-c3)}
+.pr-mt-kpi li:nth-child(3) b{color:var(--pr-c7)}
+.pr-mt-kpi span{font-size:.85rem;color:var(--ink-2);line-height:1.35}
+.pr-mt-media{display:grid;gap:.4rem;align-content:start}
+.pr-mt-media small{color:var(--muted);font-size:.85rem;margin-bottom:.6rem}
+.pr-mt-ph{position:relative;aspect-ratio:4/3;border-radius:var(--r-m);overflow:hidden}
+.pr-mt-ph.tall{aspect-ratio:3/4}
+.pr-mt-ph.tall img{object-position:center top}
+.pr-mt-zoom{position:absolute;right:10px;bottom:10px;width:38px;height:38px;border-radius:50%;display:grid;place-items:center;background:rgba(20,39,78,.82);color:#fff;opacity:0;transform:scale(.8);transition:opacity .2s,transform .2s}
+.pr-mt-zoom .ic{width:18px;height:18px}
+.pr-mt-ph:hover .pr-mt-zoom,.pr-mt-ph:focus-visible .pr-mt-zoom{opacity:1;transform:none}
+.pr-docs{list-style:none;margin:1.3rem 0 0;padding:0;display:grid;gap:8px}
+.pr-docs a{display:flex;align-items:center;gap:14px;padding:12px 14px;border-radius:14px;border:1.5px solid var(--line);background:var(--surface);color:var(--ink);text-decoration:none;transition:border-color .2s,background .2s}
+.pr-docs a:hover{border-color:var(--navy-2);background:var(--tint)}
+.pr-docs-ic{width:42px;height:42px;flex:none;border-radius:12px;display:grid;place-items:center;background:#FCE8E6;color:#C5221F}
+.pr-docs-ic .ic{width:22px;height:22px}
+.pr-docs a>span:nth-child(2){flex:1;min-width:0}
 .pr-docs b{display:block;font-weight:700}
 .pr-docs small{color:var(--muted);font-size:.85rem}
+.pr-docs-go{display:inline-flex;align-items:center;gap:2px;font-weight:700;font-size:.9rem;color:var(--navy-2);white-space:nowrap}
+.pr-docs-go .ic{width:16px;height:16px}
+html.dark .pr-docs-ic{background:#3A1F1F;color:#FF8A80}
+@media (max-width:900px){.pr-mt-card.has-media{grid-template-columns:1fr}.pr-mt-media{max-width:420px}}
+@media (max-width:640px){
+  .pr-mt::before{left:17px}
+  .pr-mt-i{padding-left:50px}
+  .pr-mt-n{width:36px;height:36px;border-radius:12px;font-size:1.05rem;top:16px}
+  .pr-mt-card{padding:1.15rem 1.1rem}
+  .pr-mt-st,.pr-mt-kpi{grid-template-columns:1fr}
+  .pr-mt-kpi li{grid-template-columns:auto 1fr;align-items:center;gap:.8rem}
+  .pr-docs-go{display:none}
+}
+@media (prefers-reduced-motion:reduce){.pr-mt-card,.pr-mt-card:hover{transition:none;transform:none}}
 .pr-ask{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.3fr);gap:28px;align-items:start}
 .pr-ask-txt p{margin:0 0 14px;color:var(--ink-2)}
 .pr-ask-box .formcard,.pr-ask-box .sent{margin-top:0}
@@ -542,4 +594,3 @@ html.dark .sch-list li.sch-changed{background:#2E2710;border-color:#6B5A1A}
 .pr-ask-form .hp{position:absolute;left:-9999px;width:1px;height:1px;opacity:0}
 @media (max-width:760px){.pr-ask,.pr-ask-row{grid-template-columns:1fr}}
 
-.pr-gal.meet3 img{object-position:center top}
