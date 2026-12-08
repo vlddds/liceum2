@@ -5,7 +5,7 @@
 
   var P = window.PROFILE, L = window.L2;
   if (!P || !L) { if (window.console) console.error("Не завантажено js/common.js або js/profile.js"); return; }
-  var $ = L.$, $$ = L.$$, esc = L.esc, ICON = L.ICON, reduce = L.reduce;
+  var $ = L.$, $$ = L.$$, esc = L.esc, ICON = L.ICON, reduce = L.reduce, CONFIG = (window.SITE_DATA || {}).config || {};
   var COLORS = ["var(--pr-c1)", "var(--pr-c2)", "var(--pr-c3)", "var(--pr-c4)", "var(--pr-c5)", "var(--pr-c6)", "var(--pr-c7)"];
 
   /* діаграми */
@@ -43,6 +43,15 @@
     return '<section class="sec' + (alt ? " alt" : "") + ' pr-sec" id="' + id + '" aria-labelledby="h-' + id + '"><div class="wrap">' +
       '<p class="pr-kicker">' + esc(kicker) + '</p><h2 id="h-' + id + '">' + esc(title) + "</h2>" + body + "</div></section>";
   }
+  /* поле форми з плаваючим підписом, як на головній */
+  function field(id, label, control) {
+    return '<div class="field"><div class="box">' + control.replace(">", ' aria-describedby="e-' + id + '">') + '<label for="' + id + '">' + esc(label) + "</label></div>" +
+      '<p class="err" id="e-' + id + '" aria-live="polite"></p></div>';
+  }
+  function pick(id, label, list) {
+    return '<div class="field pr-pick"><label for="' + id + '">' + esc(label) + '</label><select id="' + id + '"><option value="">Оберіть…</option>' +
+      list.map(function (t) { return "<option>" + esc(t) + "</option>"; }).join("") + "</select></div>";
+  }
   function src(t) { return t ? '<p class="pr-src">Джерело: ' + esc(t) + "</p>" : ""; }
 
   /* блок "Три кластери": банер з повним тестом, картки з кнопкою тесту, факти. дані - clusters.js.
@@ -64,7 +73,7 @@
       '<p class="pr-note">' + esc(C.note) + "</p>";
   }
 
-  var JUMP = [["meetings", "Засідання"], ["test", "Тест на професію"], ["reform", "Реформа"], ["numbers", "Ліцей у цифрах"],
+  var JUMP = [["meetings", "Засідання"], ["ask", "Запитати"], ["test", "Тест на професію"], ["reform", "Реформа"], ["numbers", "Ліцей у цифрах"],
     ["roadmap", "Дорожня карта"], ["survey", "Голос родин"], ["market", "Ринок праці"], ["profiles", "Профілі"],
     ["base", "Матеріальна база"], ["challenges", "Виклики"], ["swot", "SWOT"]];
 
@@ -81,10 +90,38 @@
         return '<li class="pr-card"><div class="pr-meet-h"><span class="pr-badge">' + m.n + '</span><div><time>' + esc(m.date) + "</time><h3>" + esc(m.title) + "</h3>" +
           (m.tag ? '<span class="pr-tag">' + esc(m.tag) + "</span>" : "") + "</div></div>" +
           '<ul class="pr-check">' + m.items.map(function (t) { return "<li>" + ICON("check") + "<span>" + esc(t) + "</span></li>"; }).join("") + "</ul>" +
+          (m.docs && m.docs.length ? '<ul class="pr-docs">' + m.docs.map(function (d) {
+            return '<li><a href="' + esc(d.url) + '" target="_blank" rel="noopener">' + ICON("doc") + "<span><b>" + esc(d.title) + "</b>" +
+              (d.note ? "<small>" + esc(d.note) + "</small>" : "") + "</span></a></li>";
+          }).join("") + "</ul>" : "") +
           (m.photos && m.photos.length ? photos(m.photos, "meet" + m.n) : "") + "</li>";
       }).join("") + "</ol>" +
       '<div class="pr-grid2"><div class="pr-card"><h3>Хто в групі</h3><ul class="pr-dl">' + P.group.members.map(function (x) { return "<li><b>" + esc(x[0]) + "</b><span>" + esc(x[1]) + "</span></li>"; }).join("") +
       '</ul></div><div class="pr-card"><h3>Що робить група</h3><ul class="pr-dl">' + P.group.tasks.map(function (x) { return "<li><b>" + esc(x[0]) + "</b><span>" + esc(x[1]) + "</span></li>"; }).join("") + "</ul></div></div>") +
+
+    /* запитання батьків: летить у таблицю «Звернення» і листом на пошту ліцею, відповідаємо на пошту батьків */
+    sec("ask", "Зворотний зв'язок", P.ask.title,
+      '<div class="pr-ask"><div class="pr-ask-txt"><p>' + esc(P.ask.text) + "</p>" +
+      '<ul class="pr-check"><li>' + ICON("check") + "<span>Відповідь — на вашу пошту протягом 5 робочих днів</span></li>" +
+      "<li>" + ICON("check") + "<span>Якщо відповідь залежить від рішення, яке ще ухвалюють, — повідомимо, коли воно з'явиться</span></li>" +
+      "<li>" + ICON("check") + "<span>Запитання не публікуємо, дані використовуємо лише для відповіді</span></li></ul></div>" +
+      '<div class="pr-ask-box"><form class="formcard pr-ask-form" id="ask-form" novalidate>' +
+        '<div class="pr-ask-row">' +
+          field("ask-name", "Як до вас звертатися", '<input id="ask-name" type="text" placeholder=" " autocomplete="name" maxlength="80">') +
+          field("ask-mail", "Ваша електронна пошта", '<input id="ask-mail" type="email" placeholder=" " autocomplete="email" maxlength="120">') +
+        "</div>" +
+        '<div class="pr-ask-row">' +
+          pick("ask-topic", "Тема", P.ask.topics) + pick("ask-class", "Клас дитини", P.ask.classes) +
+        "</div>" +
+        field("ask-q", "Ваше запитання", '<textarea id="ask-q" rows="4" maxlength="1000" placeholder=" "></textarea>') +
+        '<input type="text" name="website" class="hp" tabindex="-1" autocomplete="off" aria-hidden="true">' +
+        '<label class="pr-agree"><input type="checkbox" id="ask-ok"><span>Погоджуюся, що ліцей використає мою пошту лише для відповіді на це запитання</span></label>' +
+        '<p class="pr-agree-err" id="e-ask-ok" aria-live="polite"></p>' +
+        '<button class="btn primary" type="submit"><span class="lbl">Надіслати запитання</span>' + ICON("mail") + "</button>" +
+      "</form>" +
+      '<div class="sent" id="ask-sent" hidden><div class="big"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg></div>' +
+        "<h3>Запитання надіслано</h3><p>Дякуємо! Відповімо на вашу пошту протягом 5 робочих днів.</p>" +
+        '<button class="btn" id="ask-again" type="button">Поставити ще одне</button></div></div></div>') +
 
     /* тест */
     '<section class="sec pr-sec pr-test-sec" id="test" aria-labelledby="h-test"><div class="wrap"><a class="pr-test" href="' + esc(P.test.url) + '">' +
@@ -149,6 +186,59 @@
       '<h3 class="pr-h3">Спільна відповідальність за усвідомлений вибір</h3><div class="pr-grid4">' +
       P.together.map(function (x) { return '<div class="pr-card"><h3>' + esc(x[0]) + "</h3><p>" + esc(x[1]) + "</p></div>"; }).join("") +
       '</div><p class="pr-quote">Профіль — не вирок, а перший крок. Обираймо разом.</p>', true);
+
+  /* форма запитань: перевіряємо поля, шлемо в Apps Script; не вийшло - відкриваємо лист у пошті */
+  (function () {
+    var form = $("#ask-form"), sent = $("#ask-sent");
+    if (!form) return;
+    var R = {
+      "ask-name": function (v) { return v.length >= 2 || "Вкажіть, як до вас звертатися"; },
+      "ask-mail": function (v) { return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v) || "Вкажіть пошту, на яку надіслати відповідь"; },
+      "ask-q": function (v) { return v.length >= 10 || "Напишіть запитання (від 10 символів)"; }
+    };
+    function check(id) {
+      var el = $("#" + id), res = R[id](el.value.trim()), f = el.closest(".field");
+      f.classList.toggle("invalid", res !== true); f.classList.toggle("valid", res === true);
+      el.setAttribute("aria-invalid", res === true ? "false" : "true");
+      $("#e-" + id).textContent = res === true ? "" : res;
+      return res === true;
+    }
+    Object.keys(R).forEach(function (id) {
+      $("#" + id).addEventListener("blur", function () { if (this.value) check(id); });
+      $("#" + id).addEventListener("input", function () { if (this.closest(".field").classList.contains("invalid")) check(id); });
+    });
+    $("#ask-ok").addEventListener("change", function () { if (this.checked) $("#e-ask-ok").textContent = ""; });
+    form.addEventListener("submit", function (e) {
+      e.preventDefault();
+      var bad = Object.keys(R).filter(function (id) { return !check(id); })[0];
+      var agree = $("#ask-ok").checked;
+      $("#e-ask-ok").textContent = agree ? "" : "Без згоди ми не зможемо відповісти на пошту";
+      if (bad) { $("#" + bad).focus(); return; }
+      if (!agree) { $("#ask-ok").focus(); return; }
+      var topic = $("#ask-topic").value || "Без теми", cls = $("#ask-class").value || "клас не вказано";
+      var data = { type: "message", website: form.website.value, name: $("#ask-name").value.trim(), contact: $("#ask-mail").value.trim(),
+        message: "[Профільне навчання] " + topic + " · " + cls + "\n\n" + $("#ask-q").value.trim() };
+      var btn = $("button[type=submit]", form), lbl = $(".lbl", btn);
+      btn.classList.add("loading"); btn.disabled = true; lbl.textContent = "Надсилаємо";
+      function done() {
+        btn.classList.remove("loading"); btn.disabled = false; lbl.textContent = "Надіслати запитання";
+        form.hidden = true; sent.hidden = false;
+        sent.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "nearest" });
+      }
+      function viaMail() {
+        var a = document.createElement("a");
+        a.href = "mailto:" + CONFIG.email + "?subject=" + encodeURIComponent("Запитання про профільне навчання: " + topic) +
+          "&body=" + encodeURIComponent(data.message + "\n\n" + data.name + "\nПошта для відповіді: " + data.contact);
+        document.body.appendChild(a); a.click(); document.body.removeChild(a); setTimeout(done, 700);
+      }
+      if (CONFIG.formEndpoint) L.postForm(CONFIG.formEndpoint, data).then(done).catch(viaMail);
+      else viaMail();
+    });
+    $("#ask-again").addEventListener("click", function () {
+      form.reset(); $$(".field", form).forEach(function (f) { f.classList.remove("valid", "invalid"); });
+      sent.hidden = true; form.hidden = false; $("#ask-q").focus();
+    });
+  })();
 
   /* фото на весь екран */
   var GAL = { have: P.base.photos, plan: P.base.renders };
