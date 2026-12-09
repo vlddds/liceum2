@@ -261,6 +261,12 @@
       form.reset(); $$(".field", form).forEach(function (f) { f.classList.remove("valid", "invalid"); });
       sent.hidden = true; form.hidden = false; $("#ask-q").focus();
     });
+    /* QR-код з буклетів веде на .../profile#vidguk: одразу до форми з темою «Відгук про зустріч» */
+    if (location.hash === "#vidguk") {
+      var r = $("input[name=ask-topic][value='Відгук про зустріч']", form);
+      if (r) r.checked = true;
+      setTimeout(function () { $("#ask").scrollIntoView({ block: "start" }); }, 50);
+    }
   })();
 
   /* фото на весь екран */
