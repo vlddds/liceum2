@@ -1,0 +1,47 @@
+/* Сезонне оформлення на канікули (js/season.js). Вантажиться лише тоді, коли воно ввімкнене. */
+
+/* гірлянда висить під шапкою, поки сторінка вгорі; під час гортання ховається */
+.sz-gar{position:absolute;left:0;right:0;top:100%;height:44px;pointer-events:none;transition:opacity .25s;overflow:hidden}
+.sz-gar i{position:absolute;inset:0;background-repeat:repeat-x;background-size:160px 44px;background-position:50% 0}
+.site-header.scrolled .sz-gar,.site-header.open .sz-gar{opacity:0}
+
+/* шапочка, квітка чи листок на логотипі */
+#logo .mark{overflow:visible}
+.sz-hat{pointer-events:none}
+
+/* картка вгорі сторінки: сніг і гілка під текстом */
+.sz-sky.sz-sky{position:absolute;inset:0;overflow:hidden;border-radius:inherit;pointer-events:none}
+.sz-sky canvas{position:absolute;inset:0;width:100%;height:100%}
+.sz-corner{position:absolute;right:0;top:0;width:clamp(150px,20vw,250px);height:auto}
+.t-hero .sz-corner{width:clamp(120px,20vw,270px)}
+.sz-drift{position:absolute;left:0;right:0;bottom:-1px;width:100%;height:20px}
+.h-badge.sz-hi{background:#fff;border-color:#fff;color:#14274E;font-weight:800}
+
+/* пейзаж над підвалом */
+.sz-scene{height:clamp(130px,13.2vw,200px);margin-top:24px;overflow:hidden;pointer-events:none}
+.sz-scene svg{display:block;width:100%;height:100%}
+.sz-scene+.site-foot{margin-top:0}
+html.dark .sz-scene{filter:brightness(.72) saturate(.9)}
+
+/* рух - лише якщо людина не просила його прибрати */
+@media (prefers-reduced-motion:no-preference){
+  .sz-winter .sz-gar .a{animation:sz-glow 2.4s ease-in-out infinite}
+  .sz-winter .sz-gar .b{animation:sz-glow 2.4s ease-in-out -1.2s infinite}
+  .sz-tw circle{animation:sz-glow 2s ease-in-out infinite}
+  .sz-tw circle:nth-child(2n){animation-delay:-.7s}
+  .sz-tw circle:nth-child(3n){animation-delay:-1.3s}
+  .sz-sway{transform-origin:220px 20px;animation:sz-sway 5s ease-in-out infinite}
+  .sz-spin{transform-origin:300px 0;animation:sz-spin 90s linear infinite}
+}
+@keyframes sz-glow{50%{opacity:.4}}
+@keyframes sz-sway{0%,100%{transform:rotate(-1.500deg)}50%{transform:rotate(1.500deg)}}
+@keyframes sz-spin{to{transform:rotate(360deg)}}
+
+@media (max-width:760px){
+  .sz-gar{height:30px}
+  .sz-gar i{background-size:109px 30px}
+  .t-hero .sz-corner{width:88px;top:-8px;opacity:.8}
+}
+html.contrast .h-badge.sz-hi{color:#000;border-color:#000}
+html.contrast :is(.sz-gar,.sz-hat,.sz-sky,.sz-scene){display:none}
+@media print{.sz-gar,.sz-hat,.sz-sky,.sz-scene,.sz-hi{display:none!important}}

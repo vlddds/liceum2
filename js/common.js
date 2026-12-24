@@ -886,7 +886,33 @@
     return { reset: function () { list.scrollLeft = 0; paint(); } };
   }
 
-  window.L2 = { $: $, $$: $$, esc: esc, ICON: ICON, restart: restart, plural: plural,
+  /* сезонне оформлення на канікули: дати в data.js (vacations), малюнки в season.js, стилі в season.css.
+     Файли вантажимо лише тоді, коли зараз канікули (або в адресі є ?season=winter|spring|summer|autumn) */
+  function vacationOn(now) {
+    var list = CONFIG.vacations || [], t = new Date(now.getFullYear(), now.getMonth(), now.getDate()), last = {};
+    function day(s, plus) { var p = String(s).split("-"); return new Date(+p[0] + (plus || 0), +p[1] - 1, +p[2]); }
+    function hit(v, plus) { return t >= day(v.from, plus) && t <= day(v.to, plus) ? { season: v.season, title: v.title, from: day(v.from, plus), to: day(v.to, plus) } : null; }
+    var found = null;
+    list.forEach(function (v) {
+      found = found || hit(v, 0);
+      if (!last[v.season] || last[v.season].from < v.from) last[v.season] = v;
+    });
+    /* нових дат ще не вписали - ті самі число й місяць, що й останнього разу */
+    if (!found) Object.keys(last).forEach(function (k) { for (var y = 1; y < 10 && !found; y++) found = hit(last[k], y); });
+    return found;
+  }
+  (function () {
+    var want = (/[?&]season=(winter|spring|summer|autumn)\b/.exec(location.search) || [])[1], now = vacationOn(new Date());
+    if (want && !(now && now.season === want)) now = { season: want, preview: true };
+    if (!now) return;
+    window.L2SEASON = now;
+    var V = "20261224-1", css = document.createElement("link"), js = document.createElement("script");
+    css.rel = "stylesheet"; css.href = "season.css?v=" + V;
+    css.onload = function () { js.src = "js/season.js?v=" + V; document.body.appendChild(js); };
+    document.head.appendChild(css);
+  })();
+
+  window.L2 = { $: $, $$: $$, esc: esc, vacationOn: vacationOn, ICON: ICON, restart: restart, plural: plural,
     reduce: reduce, mailto: mailto, openGame: openGame,
     photoHTML: photoHTML, imgSize: imgSize, siteData: siteData, gsize: gsize, lightbox: lightbox, postForm: postForm, rail: rail, lightboxOpen: function () { return !!(lb && lb.open); }, bunny: cat };
 })();
