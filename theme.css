@@ -171,5 +171,8 @@ html.contrast .cookie{border:2px solid #000}
 
 /* фото: не перетягуються й не зберігаються довгим дотиком (решта - в common.js), фото людей не друкуються */
 img{-webkit-user-drag:none;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
-html.ph-hide :is(img,.gal-blur){filter:blur(26px)!important;transition:none!important}
-@media print{.t-ph img{display:none!important}}
+canvas.ph-cv{max-width:100%;animation:ph-in .45s ease}
+@keyframes ph-in{from{opacity:0}}
+@media (prefers-reduced-motion:reduce){canvas.ph-cv{animation:none}}
+html.ph-hide :is(img,canvas.ph-cv,.gal-blur){filter:blur(26px)!important;transition:none!important}
+@media print{.t-ph :is(img,canvas){display:none!important}}

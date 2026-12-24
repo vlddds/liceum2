@@ -349,11 +349,12 @@
     if (!src) return "";
     if (/^https?:/i.test(src)) return '<img class="gal-blur" src="' + esc(L.gsize(src, 64)) + '" alt="" aria-hidden="true" referrerpolicy="no-referrer" loading="lazy" decoding="async">';
     var m = /^img\/gallery\/([^/]+\.jpg)$/.exec(src);
-    return '<span class="gal-blur" style="background-image:url(' + esc(m ? "img/gallery/m/" + m[1] : src) + ')" aria-hidden="true"></span>';
+    return '<img class="gal-blur" src="' + esc(m ? "img/gallery/m/" + m[1] : src) + '" alt="" aria-hidden="true" loading="lazy" decoding="async">';
   }
   /* підпис уже видно під фото - у alt його не дублюємо (кнопка й так має опис) */
   function slideImg(p, i, w) { return photoHTML({ src: L.gsize(p.src, w), caption: "" }, i, i === 0 ? "high" : true); }
   function render() {
+    waiting = [];
     track.innerHTML = photos.map(function (p, i) {
       return '<li class="gal-slide" aria-roledescription="слайд" aria-label="' + (i + 1) + " з " + photos.length + '">' +
         '<button type="button" class="gal-item" data-k="' + i + '" aria-label="Відкрити фото: ' + esc(p.caption || "фото " + (i + 1)) + '">' +
@@ -364,15 +365,21 @@
     grid();
   }
 
-  /* слайди далі другого: адреси фото в data-, ставимо їх, коли слайд от-от з'явиться */
-  function lazySlide(html) { return html.replace(/ (src|srcset)="/g, " data-$1=\"").replace(/background-image:url\(/g, "--bg:url("); }
-  var slideIO = null;
-  function wake(li) {
-    $$("[data-src],[data-srcset]", li).forEach(function (im) {
-      if (im.getAttribute("data-srcset")) { im.setAttribute("srcset", im.getAttribute("data-srcset")); im.removeAttribute("data-srcset"); }
-      if (im.getAttribute("data-src")) { im.setAttribute("src", im.getAttribute("data-src")); im.removeAttribute("data-src"); }
+  /* слайди далі другого: фото ставимо, коли слайд от-от з'явиться. Адреси лежать у waiting,
+     а в data-src - лише номер, щоб у коді сторінки їх не було видно */
+  var waiting, slideIO = null;
+  function lazySlide(html) {
+    return html.replace(/ (src|srcset)="([^"]*)"/g, function (all, attr, url) {
+      return " data-" + attr + '="' + (waiting.push(url.replace(/&amp;/g, "&")) - 1) + '"';
     });
-    $$(".gal-blur[style*='--bg']", li).forEach(function (sp) { sp.style.backgroundImage = sp.style.getPropertyValue("--bg"); });
+  }
+  function wake(li) {
+    $$("[data-src]", li).forEach(function (im) {
+      ["srcset", "src"].forEach(function (a) {
+        var n = im.getAttribute("data-" + a);
+        if (n !== null) { im.setAttribute(a, waiting[+n]); im.removeAttribute("data-" + a); }
+      });
+    });
   }
   function watchSlides() {
     if (slideIO) slideIO.disconnect();

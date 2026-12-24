@@ -404,13 +404,34 @@
   document.documentElement.classList.add("lazy-on");
   function loaded(e) {
     var img = e.target;
-    if (img.tagName === "IMG") img.classList.add("is-loaded");
+    if (img.tagName === "IMG") { img.classList.add("is-loaded"); if (e.type === "load") toCanvas(img); }
+  }
+  /* завантажене фото перемальовуємо на canvas: у коді сторінки («пошук елемента») не лишається ні картинки, ні посилання на неї,
+     а фото з Google з canvas ще й не зберегти. У вкладці «Мережа» фото все одно видно - це сховати неможливо.
+     Газету, обкладинки відео й логотипи не чіпаємо */
+  var CV_IN = ".t-ph, .gal-item, .lb-img, .ev-cover, .bl-pic, .bl-photo, .ph-img", CV_MAX = innerWidth < 800 ? 25e6 : 60e6;   /* межа пам'яті, пікселів */
+  function toCanvas(img) {
+    var w = img.naturalWidth, h = img.naturalHeight, blur = img.classList.contains("gal-blur");
+    if (w < 2 || h < 2 || !img.parentNode || !img.closest(CV_IN)) return;
+    var bw = img.offsetWidth, bh = img.offsetHeight, k = 1;   /* offset*, а не getBoundingClientRect: сторінка альбому може саме перегортатися */
+    if (blur) k = Math.min(1, 64 / w);
+    else if (!img.closest(".lb-img") && bw) k = Math.min(1, Math.max(bw / w, bh / h) * Math.max(1.25, Math.min(window.devicePixelRatio || 1, 2)));
+    var cw = Math.max(1, Math.round(w * k)), ch = Math.max(1, Math.round(h * k));
+    if ($$("canvas.ph-cv").reduce(function (n, c) { return n + c.width * c.height; }, cw * ch) > CV_MAX) return;
+    var cv = document.createElement("canvas"), ctx = cv.getContext("2d");
+    if (!ctx) return;
+    cv.width = cw; cv.height = ch;
+    try { ctx.drawImage(img, 0, 0, cw, ch); } catch (e) { return; }
+    cv.className = (img.className.replace(/\bis-loaded\b/, "") + " ph-cv").trim();
+    if (img.getAttribute("style")) cv.setAttribute("style", img.getAttribute("style"));
+    if (img.alt) { cv.setAttribute("role", "img"); cv.setAttribute("aria-label", img.alt); } else cv.setAttribute("aria-hidden", "true");
+    img.parentNode.replaceChild(cv, img);
   }
   document.addEventListener("load", loaded, true);
   document.addEventListener("error", loaded, true);
   /* якщо фото вже було в кеші і подію load ми проґавили */
   setInterval(function () {
-    $$('img[loading="lazy"]:not(.is-loaded)').forEach(function (img) { if (img.complete && img.naturalWidth) img.classList.add("is-loaded"); });
+    $$('img[loading="lazy"]:not(.is-loaded)').forEach(function (img) { if (img.complete && img.naturalWidth) { img.classList.add("is-loaded"); toCanvas(img); } });
   }, 1000);
   /* фото не завантажилось - показуємо заглушку замість битої картинки */
   document.addEventListener("error", function (e) {
