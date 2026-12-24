@@ -37,7 +37,7 @@
       "id": "2026-10-0",
       "driveFileId": "16bOpIDVp2_Ae4Nj6Qhz6omVrp09P_aHR",
       "driveModified": "2026-10-24T07:23:29.000Z",
-      "coverFile": "1GOFQBXW7i-b8XlmlZxYf70hb5Ov6cs3q@2026-10-24T07:23:29.000Z",
+      "coverFile": "1GOFQBXW7i-b8XlmlZxYf70hb5Ov6cs3q@",
       "number": 0,
       "title": "Наш новий сайт",
       "date": "2026-10-01",
@@ -49,9 +49,10 @@
       "pages": 8,
       "ratio": 0.7067,
       "size": 601115,
-      "publishedAt": "2026-10-24T07:50:15.420Z"
+      "publishedAt": "2026-10-24T07:50:15.420Z",
+      "updatedAt": "2026-12-24T21:17:33.917Z"
     }
   ],
   "rejected": [],
-  "heartbeat": "2026-12-08T16:40:50.622Z"
+  "heartbeat": "2026-12-24T21:17:33.917Z"
 }
