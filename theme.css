@@ -171,4 +171,5 @@ html.contrast .cookie{border:2px solid #000}
 
 /* фото: не перетягуються й не зберігаються довгим дотиком (решта - в common.js), фото людей не друкуються */
 img{-webkit-user-drag:none;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
+html.ph-hide :is(img,.gal-blur){filter:blur(26px)!important;transition:none!important}
 @media print{.t-ph img{display:none!important}}

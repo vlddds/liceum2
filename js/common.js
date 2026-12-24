@@ -907,15 +907,35 @@
     document.head.appendChild(css);
   })();
 
-  /* фото не даємо зберегти звичайними способами: меню правої кнопки, довгий дотик, перетягування, Ctrl+S на сторінках з педагогами.
-     Скриншот браузер заборонити не може. Стилі до цього - в theme.css (img) */
+  /* фото не даємо зберегти звичайними способами: меню правої кнопки, довгий дотик, перетягування, Ctrl+S.
+     Зовсім заборонити скриншот браузер не може (телефон робить його сам), лише заважаємо. Стилі до цього - в theme.css (img) */
   document.addEventListener("contextmenu", function (e) {
     if (e.target.closest && e.target.closest("img, .gal-item, .t-ph, .t-card, .lb-img, .gz-page")) e.preventDefault();
   });
   document.addEventListener("dragstart", function (e) { if (e.target.tagName === "IMG") e.preventDefault(); });
   document.addEventListener("keydown", function (e) {
-    if ((e.ctrlKey || e.metaKey) && e.code === "KeyS" && $(".t-ph img, .lb[open]")) e.preventDefault();
+    if ((e.ctrlKey || e.metaKey) && !e.shiftKey && e.code === "KeyS") e.preventDefault();
   });
+  /* скриншот на комп'ютері: Win+Shift+S, Cmd+Shift+3/4, PrintScreen або перехід в іншу програму - фото розмиваються,
+     повертаються, коли людина знову на сторінці */
+  (function () {
+    var timer = null;
+    function hide(ms) { root.classList.add("ph-hide"); clearTimeout(timer); if (ms) timer = setTimeout(show, ms); }
+    function show() { clearTimeout(timer); if (document.hasFocus()) root.classList.remove("ph-hide"); }
+    document.addEventListener("keydown", function (e) {
+      if (e.key === "PrintScreen" || (e.metaKey && e.shiftKey)) hide(3000);
+    });
+    document.addEventListener("keyup", function (e) {
+      if (e.key !== "PrintScreen") return;
+      hide(3000);
+      if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText("Фото з сайту ліцею копіювати не можна").catch(function () {});
+    });
+    window.addEventListener("blur", function () {
+      setTimeout(function () { var el = document.activeElement; if (!document.hasFocus() && !(el && el.tagName === "IFRAME")) hide(); }, 0);   /* клік у відео на сторінці - не вихід */
+    });
+    window.addEventListener("focus", show);
+    document.addEventListener("pointerdown", show);
+  })();
 
   window.L2 = { $: $, $$: $$, esc: esc, seasonOn: seasonOn, ICON: ICON, restart: restart, plural: plural,
     reduce: reduce, mailto: mailto, openGame: openGame,
