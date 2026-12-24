@@ -907,15 +907,24 @@
     document.head.appendChild(css);
   })();
 
-  /* фото не даємо зберегти звичайними способами: меню правої кнопки, довгий дотик, перетягування, Ctrl+S.
-     Зовсім заборонити скриншот браузер не може (телефон робить його сам), лише заважаємо. Стилі до цього - в theme.css (img) */
+  /* не даємо звичайними способами зберегти фото чи відкрити код сторінки: меню правої кнопки, довгий дотик, перетягування,
+     Ctrl+S, Ctrl+U, F12, Ctrl+Shift+I/J/C/K. Поля вводу не чіпаємо, щоб можна було вставити текст.
+     Ctrl+Alt не блокуємо: AltGr+U - це «ґ» на українській розкладці.
+     Це лише перешкода: зовсім сховати код чи заборонити скриншот браузер не може. На localhost вимкнено, щоб не заважало розробці.
+     Стилі до цього - в theme.css (img) */
+  var DEV = /^(localhost|127\.|\[::1\])/.test(location.hostname);
   document.addEventListener("contextmenu", function (e) {
-    if (e.target.closest && e.target.closest("img, .gal-item, .t-ph, .t-card, .lb-img, .gz-page")) e.preventDefault();
+    var t = e.target;
+    if (DEV || (t.closest && t.closest("input, textarea, [contenteditable]"))) return;
+    e.preventDefault();
   });
   document.addEventListener("dragstart", function (e) { if (e.target.tagName === "IMG") e.preventDefault(); });
-  document.addEventListener("keydown", function (e) {
-    if ((e.ctrlKey || e.metaKey) && !e.shiftKey && e.code === "KeyS") e.preventDefault();
-  });
+  window.addEventListener("keydown", function (e) {
+    if (DEV) return;
+    var mod = e.ctrlKey || e.metaKey, c = e.code;
+    if (e.key === "F12" || (mod && !e.shiftKey && !e.altKey && (c === "KeyS" || c === "KeyU")) ||
+        (((mod && e.shiftKey) || (e.metaKey && e.altKey)) && /^Key[IJCKU]$/.test(c))) { e.preventDefault(); e.stopPropagation(); }
+  }, true);
   /* скриншот на комп'ютері: Win+Shift+S, Cmd+Shift+3/4, PrintScreen або перехід в іншу програму - фото розмиваються,
      повертаються, коли людина знову на сторінці */
   (function () {
