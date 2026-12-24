@@ -1,7 +1,7 @@
-/* Сезонне оформлення на канікули: зима (новорічне), весна, літо, осінь.
-   Вантажиться з common.js лише в дні канікул. Дати - в data.js (vacations), стилі - в season.css.
-   Що додаємо: гірлянда під шапкою, прикраса на логотипі, гілка в кутку синьої картки, сніг/пелюстки в ній,
-   привітання на головній, у підвалі - гірлянда, сніг і персонажі (взимку Дід Мороз, сніговики, олень, ялинка).
+/* Сезонне оформлення: новорічне, весна, літо, осінь.
+   Вантажиться з common.js лише в дні з data.js (seasons), стилі - в season.css.
+   Що додаємо: гірлянда під шапкою, прикраса на логотипі, гілка в кутку синьої картки, сніг/пелюстки в ній, напис на головній.
+   Підвал прикрашаємо тільки взимку: гірлянда, сніг, Дід Мороз, сніговики, олень, ялинка.
    Усе намальовано кодом (svg + canvas), картинок немає. Читачам екрана не заважає, у контрастній темі й на друку сховане.
    Вимкнути можна кнопкою в підвалі, вибір запам'ятовується в цьому браузері. */
 (function () {
@@ -35,12 +35,6 @@
       return '<circle cx="' + f(cx) + '" cy="' + f(cy) + '" r="' + f(r) + '" fill="#D8343A"/><circle cx="' + f(cx - r * 0.3) + '" cy="' + f(cy - r * 0.3) + '" r="' + f(r * 0.26) + '" fill="#FF9C97"/>';
     }).join("");
   }
-  function sunflower(x, y, r) {
-    return '<g transform="translate(' + x + " " + y + ')">' + each(12, function (i) {
-      return '<ellipse cy="' + f(-r * 0.72) + '" rx="' + f(r * 0.2) + '" ry="' + f(r * 0.38) + '" fill="' + (i % 2 ? "#F6B800" : "#FFCB2E") + '" transform="rotate(' + i * 30 + ')"/>';
-    }) + '<circle r="' + f(r * 0.46) + '" fill="#6B3F1D"/><circle r="' + f(r * 0.26) + '" fill="#8A5528"/></g>';
-  }
-
   /* ---------- гірлянда під шапкою ----------
      плитка 160x44: провислий дріт, на ньому 5 прикрас. шари A і B світяться по черзі */
   function garland() {
@@ -188,56 +182,15 @@
       dots.map(function (d) { return '<circle cx="' + d[0] + '" cy="' + d[1] + '" r="6" fill="' + ["#E5484D", "#F6B800", "#5AA0FF", "#FF8FB0"][d[2]] + '"/>'; }).join("") + "</g>" +
       '<path d="M0-201l6.500 13.200 14.500 2.100-10.500 10.200 2.500 14.500-13-6.900-13 6.900 2.500-14.500-10.500-10.200 14.500-2.100z" fill="#FFD666"/>';
   }
-  function bunny(fur, inner) {
-    return shade(30) + '<g><ellipse cx="-10" cy="-87" rx="7.500" ry="24" fill="' + fur + '" transform="rotate(-8 -10 -87)"/><ellipse cx="-10" cy="-86" rx="3.500" ry="17" fill="' + inner + '" transform="rotate(-8 -10 -86)"/><ellipse cx="12" cy="-86" rx="7.500" ry="24" fill="' + fur + '" transform="rotate(14 12 -86)"/><ellipse cx="12" cy="-85" rx="3.500" ry="17" fill="' + inner + '" transform="rotate(14 12 -85)"/></g>' +
-      '<ellipse cy="-20" rx="24" ry="22" fill="' + fur + '"/><ellipse cy="-15" rx="13" ry="15" fill="#fff" opacity=".7"/><ellipse cx="-12" cy="-3" rx="11" ry="6" fill="' + fur + '"/><ellipse cx="12" cy="-3" rx="11" ry="6" fill="' + fur + '"/><circle cy="-52" r="21" fill="' + fur + '"/>' + eyes(-55, 8, 3) + cheeks(-47, 13, 4) + '<ellipse cy="-49" rx="3" ry="2.200" fill="#E8788F"/><path d="M-5-44q5 4 10 0" stroke="#7A4B55" stroke-width="1.800" fill="none" stroke-linecap="round"/>';
-  }
-  function hedgehog() {
-    var sp = "", i, a;
-    for (i = 0; i <= 15; i++) { a = Math.PI + i * Math.PI / 15 * 0.93; sp += "L" + f(Math.cos(a) * (i % 2 ? 46 : 37) - 4) + " " + f(Math.sin(a) * (i % 2 ? 52 : 42) - 4); }
-    return shade(50) + '<path d="M-44 0' + sp + 'L36 0z" fill="#6B4A32"/><path d="M14-34c16 2 30 14 38 24q3 5-3 7L30 0H8z" fill="#E9C9A0"/><circle cx="53" cy="-9" r="4.500" fill="#2B1D14"/><circle cx="32" cy="-20" r="3" fill="#14274E"/><circle cx="33" cy="-21" r="1" fill="#fff"/><circle cx="24" cy="-9" r="4.500" fill="#F2858A" opacity=".5"/><path d="M36-6q5 3 9 0" stroke="#6B4A32" stroke-width="2" fill="none" stroke-linecap="round"/>' +
-      '<g fill="#D9B287"><ellipse cx="-20" cy="0" rx="8" ry="4"/><ellipse cx="18" cy="0" rx="8" ry="4"/></g><circle cx="-14" cy="-54" r="10" fill="#D8343A"/><path d="M-14-63q1-6 6-7" stroke="#5E3B20" stroke-width="2.500" fill="none"/>' + leaf(-13, -65, 12, -10, "#6DB878") + leaf(4, -48, 22, -40, "#F2B632", "rgba(80,35,10,.35)");
-  }
-  function pumpkin() {
-    return shade(38) + '<g fill="#DB7424"><ellipse cx="-20" cy="-21" rx="18" ry="21"/><ellipse cx="20" cy="-21" rx="18" ry="21"/></g><g fill="#EE8A30"><ellipse cx="-10" cy="-22" rx="15" ry="22"/><ellipse cx="10" cy="-22" rx="15" ry="22"/></g><ellipse cy="-22" rx="10" ry="23" fill="#F7A048"/><path d="M0-43q1-11 10-13" stroke="#5E7A3A" stroke-width="6" fill="none" stroke-linecap="round"/>';
-  }
-  function mushroom() { return '<path d="M-8 0q3-14 0-26h16q-3 12 0 26z" fill="#F7EBD8"/><path d="M-25-22c0-30 50-30 50 0q-25 8-50 0z" fill="#D8343A"/><g fill="#fff"><circle cx="-12" cy="-30" r="3.600"/><circle cx="4" cy="-37" r="4"/><circle cx="14" cy="-27" r="3"/></g>'; }
-  function tulip(h, c, d) {
-    return '<path d="M0 2V' + -h + '" stroke="#4F9A55" stroke-width="4"/>' + leaf(0, -2, h * 0.62, -66, "#5FB06A") + leaf(0, -2, h * 0.56, -118, "#4F9A55") + '<path d="M-12 ' + (-h - 22) + "l7 8 5-12 5 12 7-8c4 17-1 27-12 27s-16-10-12-27z\" fill=\"" + c + '"/><path d="M0 ' + (-h - 26) + "l5 12 7-8c4 17-1 27-12 27z\" fill=\"" + d + '"/>';
-  }
-  function butterfly(a, b) { return '<g class="sz-flap"><ellipse cx="-10" cy="-7" rx="10" ry="8" fill="' + a + '" transform="rotate(25 -10 -7)"/><ellipse cx="10" cy="-7" rx="10" ry="8" fill="' + a + '" transform="rotate(-25 10 -7)"/><ellipse cx="-7" cy="6" rx="7" ry="6" fill="' + b + '"/><ellipse cx="7" cy="6" rx="7" ry="6" fill="' + b + '"/></g><path d="M0-9V9M0-9l-4-7M0-9l4-7" stroke="#F2F6FF" stroke-width="2.400" stroke-linecap="round"/>'; }
-  function bee() { return '<ellipse cx="-3" cy="-11" rx="6" ry="9" fill="#fff" opacity=".75" transform="rotate(-18 -3 -11)"/><ellipse cx="6" cy="-11" rx="6" ry="9" fill="#fff" opacity=".55" transform="rotate(18 6 -11)"/><ellipse rx="14" ry="9.500" fill="#FFCB2E"/><path d="M-4-9V9M3-9.300V9.300" stroke="#3A2A12" stroke-width="4"/><circle cx="10" cy="-2" r="1.700" fill="#3A2A12"/>'; }
-  function bigSunflower(h, r) { return '<path d="M0 4V' + -h + '" stroke="#3F8B4E" stroke-width="6"/>' + leaf(0, -h * 0.3, 34, -26, "#4F9A55", "#3F8B4E") + leaf(0, -h * 0.42, 34, 206, "#5FB06A", "#3F8B4E") + sunflower(0, -h, r); }
-  function melon() { return shade(44) + '<path d="M-46-40a46 40 0 0 0 92 0z" fill="#2E8B57"/><path d="M-40-40a40 34 0 0 0 80 0z" fill="#EAF7DF"/><path d="M-36-40a36 30 0 0 0 72 0z" fill="#F0535B"/><g fill="#3A1D1D"><ellipse cx="-18" cy="-32" rx="2" ry="3.400"/><ellipse cy="-28" rx="2" ry="3.400"/><ellipse cx="18" cy="-32" rx="2" ry="3.400"/><ellipse cx="-9" cy="-20" rx="2" ry="3.400"/><ellipse cx="9" cy="-20" rx="2" ry="3.400"/></g>'; }
-  function ball() { return shade(26) + '<circle cy="-28" r="28" fill="#fff"/><path d="M0-56a28 28 0 0 0-24 14Q-10-34 0-28zM24-14A28 28 0 0 0 28-30Q12-34 0-28zM-26-18a28 28 0 0 0 20 17Q-6-16 0-28z" fill="#2F7BE8"/><path d="M0-56a28 28 0 0 1 27 20Q12-38 0-28zM22-11A28 28 0 0 1-2 0Q-4-14 0-28z" fill="#F6B800"/><circle cy="-28" r="4" fill="#E5484D"/>'; }
-  function umbrella() { return shade(46) + '<g transform="rotate(-24 0 -40)"><path d="M0-96V-8q0 10 9 10t9-9" stroke="#7A5236" stroke-width="5" fill="none" stroke-linecap="round"/><path d="M-56-52c0-60 112-60 112 0q-9-9-18.700 0-9.300-9-18.600 0-9.400-9-18.700 0-9.300-9-18.600 0-9.400-9-18.700 0-9.300-9-18.700 0z" fill="#2F7BE8"/><path d="M-18.700-52Q-18-82 0-97 18-82 18.700-52q-9.400-9-18.700 0-9.300-9-18.700 0z" fill="#F6B800"/></g>'; }
-
   function scene() {
-    var r = rnd(5), G = { winter: ["#C9DAF0", "#FFFFFF"], spring: ["#5C9F63", "#7CC07F"], summer: ["#4F8F47", "#74B25C"], autumn: ["#A8763A", "#CF9A4C"] }[kind], s = "", i, x;
-    if (kind === "winter") {
-      /* далекі ялинки - темні, під колір підвалу */
-      [44, 150, 205, 392, 452, 1010, 1120, 1185, 1392].forEach(function (px, k) { s += at(px, 196, 1, pine(74 + (k * 23) % 48, ["#1B4664", "#205272"], 0.5)); });
-      s += ground();
-      s += at(96, 212, 0.92, snowman({ hat: "bucket", scarf: "#2FA36B", scarf2: "#23875A" })) + at(262, 214, 1, snowman({ hat: "cap", cap: "#2F7BE8", scarf: "#F6B800", scarf2: "#D99C00", up: true })) + at(338, 218, 0.62, snowman({ hat: "cap", cap: "#E5484D", scarf: "#2F7BE8", scarf2: "#1F5FC0" })) +
-        at(546, 214, 1.08, snowman({ hat: "top", scarf: "#E5484D", scarf2: "#C2343A", up: true })) + at(468, 219, 0.6, snowman({ hat: "cap", cap: "#F6B800", scarf: "#2FA36B", scarf2: "#23875A" })) +
-        at(692, 216, 1, moroz()) + at(884, 212, 0.98, elka()) + gift(822, 220, 34, 26, "#E5484D", "#FFE08A") + gift(908, 222, 42, 32, "#2F7BE8", "#fff") + gift(866, 224, 28, 20, "#F6B800", "#E5484D") +
-        at(1064, 214, 1.05, deer()) + gift(1118, 219, 36, 28, "#2FA36B", "#FFE08A") + at(1262, 214, 1.02, snowman({ hat: "bucket", scarf: "#F08A24", scarf2: "#D07015", up: true })) + at(1338, 219, 0.62, snowman({ hat: "top", scarf: "#FF8FB0", scarf2: "#E46F93" }));
-    } else {
-      s = ground();
-      if (kind === "spring") {
-        for (i = 0, x = 18; x < 1440; x += 33 + r() * 16, i++) if (Math.abs(x - 610) > 44 && Math.abs(x - 838) > 44 && Math.abs(x - 250) > 40 && Math.abs(x - 1160) > 40) s += at(f(x), 212 + i % 3 * 4, f(0.75 + r() * 0.45), tulip(40 + r() * 22, ["#E5484D", "#F6B800", "#F48FB1", "#FFFFFF", "#B98AF0"][i % 5], ["#C2343A", "#D99C00", "#E46F93", "#DDE6F4", "#9A6BD6"][i % 5]));
-        s += at(610, 216, 1.15, bunny("#E9DDD0", "#F5B9C6")) + at(838, 216, 1.05, bunny("#C9A98C", "#F5B9C6")) + at(250, 216, 1, bunny("#C9CED9", "#F5B9C6")) + at(1160, 216, 1.1, bunny("#E9DDD0", "#F5B9C6")) +
-          at(712, 84, 1.3, butterfly("#F7A8C4", "#FBD0DF"), "sz-fly") + at(930, 60, 1, butterfly("#5AA0FF", "#A9CCFF"), "sz-fly") + at(500, 52, 1, butterfly("#FFCB2E", "#FFE08A"), "sz-fly") + at(330, 70, 1.1, butterfly("#5AA0FF", "#A9CCFF"), "sz-fly") + at(1080, 80, 1.2, butterfly("#F7A8C4", "#FBD0DF"), "sz-fly");
-      } else if (kind === "summer") {
-        [30, 104, 170, 240, 316, 392, 466, 530, 912, 968, 1044, 1118, 1190, 1262, 1336, 1410].forEach(function (px, k) { s += at(px, 218, 1, bigSunflower(84 + (k * 37) % 62, 27 + k % 3 * 4)); });
-        s += at(642, 214, 1.15, melon()) + at(752, 216, 1.1, ball()) + at(840, 216, 1, hedgehog()) + at(600, 78, 1.1, bee(), "sz-fly") + at(716, 54, 1.2, butterfly("#5AA0FF", "#A9CCFF"), "sz-fly") + at(850, 82, 1, bee(), "sz-fly") + at(350, 40, 1, bee(), "sz-fly") + at(1090, 44, 1.1, butterfly("#F7A8C4", "#FBD0DF"), "sz-fly");
-      } else {
-        for (i = 0, x = 12; x < 1440; x += 24 + r() * 12, i++) s += leaf(f(x), 206 + r() * 20, 20 + r() * 9, r() * 360, ["#E08A2E", "#F2B632", "#D9542B", "#B5522A"][i % 4], "rgba(80,35,10,.3)");
-        s += at(590, 214, 1.2, pumpkin()) + at(530, 219, 0.75, pumpkin()) + at(712, 216, 1.2, hedgehog()) + at(812, 216, 1, mushroom()) + at(842, 219, 0.7, mushroom()) + at(910, 214, 1.1, umbrella()) +
-          at(110, 216, 1, pumpkin()) + at(250, 216, 1, hedgehog()) + at(350, 218, 0.95, mushroom()) + at(420, 218, 0.7, pumpkin()) + at(1080, 216, 1.1, pumpkin()) + at(1200, 216, 1.05, hedgehog()) + at(1300, 218, 1, mushroom()) + at(1375, 218, 0.8, pumpkin());
-      }
-    }
-    function ground() { return '<path d="M0 196C160 176 320 190 480 194S800 178 960 190s320 8 480-4v44H0z" fill="' + G[0] + '"/><path d="M0 208C200 194 380 206 560 204s340-10 520 0 260 6 360-4v30H0z" fill="' + G[1] + '"/>'; }
+    var s = "";
+    /* далекі ялинки - темні, під колір підвалу */
+    [44, 150, 205, 392, 452, 1010, 1120, 1185, 1392].forEach(function (px, k) { s += at(px, 196, 1, pine(74 + (k * 23) % 48, ["#1B4664", "#205272"], 0.5)); });
+    s += '<path d="M0 196C160 176 320 190 480 194S800 178 960 190s320 8 480-4v44H0z" fill="#C9DAF0"/><path d="M0 208C200 194 380 206 560 204s340-10 520 0 260 6 360-4v30H0z" fill="#FFFFFF"/>';
+    s += at(96, 212, 0.92, snowman({ hat: "bucket", scarf: "#2FA36B", scarf2: "#23875A" })) + at(262, 214, 1, snowman({ hat: "cap", cap: "#2F7BE8", scarf: "#F6B800", scarf2: "#D99C00", up: true })) + at(338, 218, 0.62, snowman({ hat: "cap", cap: "#E5484D", scarf: "#2F7BE8", scarf2: "#1F5FC0" })) +
+      at(546, 214, 1.08, snowman({ hat: "top", scarf: "#E5484D", scarf2: "#C2343A", up: true })) + at(468, 219, 0.6, snowman({ hat: "cap", cap: "#F6B800", scarf: "#2FA36B", scarf2: "#23875A" })) +
+      at(692, 216, 1, moroz()) + at(884, 212, 0.98, elka()) + gift(822, 220, 34, 26, "#E5484D", "#FFE08A") + gift(908, 222, 42, 32, "#2F7BE8", "#fff") + gift(866, 224, 28, 20, "#F6B800", "#E5484D") +
+      at(1064, 214, 1.05, deer()) + gift(1118, 219, 36, 28, "#2FA36B", "#FFE08A") + at(1262, 214, 1.02, snowman({ hat: "bucket", scarf: "#F08A24", scarf2: "#D07015", up: true })) + at(1338, 219, 0.62, snowman({ hat: "top", scarf: "#FF8FB0", scarf2: "#E46F93" }));
     return '<div class="sz-scene" aria-hidden="true">' + svg("", "0 0 1440 230", s, 'preserveAspectRatio="xMidYMax slice"') + "</div>";
   }
 
@@ -302,8 +255,9 @@
       var n = new Date(), y = n.getMonth() > 5 ? n.getFullYear() + 1 : n.getFullYear();
       return n.getMonth() > 5 ? "З прийдешнім " + y + " роком!" : "З Новим " + y + " роком!";
     }
-    var name = { spring: "Весняні канікули", summer: "Літні канікули", autumn: "Осінні канікули" }[kind];
-    return S.to ? name + " до " + S.to.getDate() + " " + MONTHS[S.to.getMonth()] : name;
+    if (!S.vacation) return "";
+    var to = S.vacation.to.split("-");
+    return S.vacation.title + " до " + +to[2] + " " + MONTHS[to[1] - 1];
   }
   function hero() {
     var box = $(".h-hero-main") || $(".t-hero .hero-bg");
@@ -320,9 +274,9 @@
     var header = $(".site-header"), mark = $("#logo svg.mark"), foot = $(".site-foot"), badges = $(".h-badges");
     if (header) header.insertAdjacentHTML("beforeend", garland());
     if (mark) mark.insertAdjacentHTML("beforeend", '<g class="sz-hat">' + hat() + "</g>");
-    if (badges) badges.insertAdjacentHTML("beforeend", '<span class="h-badge sz-hi">' + L.esc(greeting()) + "</span>");
+    if (badges && greeting()) badges.insertAdjacentHTML("beforeend", '<span class="h-badge sz-hi">' + L.esc(greeting()) + "</span>");
     hero();
-    if (foot) {
+    if (foot && kind === "winter") {
       foot.insertAdjacentHTML("afterbegin", '<div class="sz-sky sz-fsky" aria-hidden="true"><canvas></canvas></div>' + garland());
       foot.insertAdjacentHTML("beforeend", scene());
       fall($(".sz-fsky canvas", foot), $(".sz-fsky", foot));

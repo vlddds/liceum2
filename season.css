@@ -1,4 +1,4 @@
-/* Сезонне оформлення на канікули (js/season.js). Вантажиться лише тоді, коли воно ввімкнене. */
+/* Сезонне оформлення (js/season.js). Вантажиться лише тоді, коли воно ввімкнене. */
 
 /* гірлянда висить під шапкою, поки сторінка вгорі; під час гортання ховається */
 .sz-gar{position:absolute;left:0;right:0;top:100%;height:44px;pointer-events:none;transition:opacity .25s;overflow:hidden}
@@ -17,9 +17,9 @@
 .sz-drift{position:absolute;left:0;right:0;bottom:-1px;width:100%;height:20px}
 .h-badge.sz-hi{background:#fff;border-color:#fff;color:#14274E;font-weight:800}
 
-/* підвал: гірлянда вгорі, сніг, унизу персонажі */
-.sz .site-foot{position:relative;padding-top:76px;padding-bottom:0}
-.sz .site-foot>.wrap{position:relative}
+/* підвал, лише новорічний: гірлянда вгорі, сніг, унизу персонажі */
+.sz-winter .site-foot{position:relative;padding-top:76px;padding-bottom:0}
+.sz-winter .site-foot>.wrap{position:relative}
 .site-foot .sz-gar{top:0}
 .sz-fsky.sz-sky{border-radius:0}
 .sz-scene{position:relative;height:max(200px,16vw);margin-top:20px;overflow:hidden;pointer-events:none}
@@ -35,13 +35,11 @@ html.dark .sz-scene{filter:brightness(.85)}
   .sz-tw circle:nth-child(3n){animation-delay:-1.3s}
   .sz-sway{transform-origin:220px 20px;animation:sz-sway 5s ease-in-out infinite}
   .sz-wave{transform-origin:27px -94px;animation:sz-wave 1.6s ease-in-out infinite}
-  .sz-fly{animation:sz-fly 5s ease-in-out infinite}
   .sz-spin{transform-origin:300px 0;animation:sz-spin 90s linear infinite}
 }
 @keyframes sz-glow{50%{opacity:.4}}
 @keyframes sz-sway{0%,100%{transform:rotate(-1.500deg)}50%{transform:rotate(1.500deg)}}
 @keyframes sz-wave{0%,100%{transform:rotate(-7deg)}50%{transform:rotate(9deg)}}
-@keyframes sz-fly{0%,100%{transform:translate(0,0)}35%{transform:translate(14px,-12px)}70%{transform:translate(-10px,6px)}}
 @keyframes sz-spin{to{transform:rotate(360deg)}}
 
 @media (max-width:760px){
@@ -50,6 +48,6 @@ html.dark .sz-scene{filter:brightness(.85)}
   .t-hero .sz-corner{width:88px;top:-8px;opacity:.8}
 }
 html.contrast .h-badge.sz-hi{color:#000;border-color:#000}
-html.contrast .site-foot{padding-top:56px;padding-bottom:32px}
+html.contrast.sz-winter .site-foot{padding-top:56px;padding-bottom:32px}
 html.contrast :is(.sz-gar,.sz-hat,.sz-sky,.sz-scene){display:none}
 @media print{.sz-gar,.sz-hat,.sz-sky,.sz-scene,.sz-hi{display:none!important}}
