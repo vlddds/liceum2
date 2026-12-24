@@ -169,3 +169,6 @@ html.contrast .cookie{border:2px solid #000}
 .install-dlg ol{margin:0;padding-left:22px;display:grid;gap:8px}
 .install-dlg .lb-x{position:absolute;top:14px;right:14px;width:40px;height:40px;border-radius:50%;border:0;background:var(--tint);color:var(--ink);cursor:pointer;display:grid;place-items:center}
 
+/* фото: не перетягуються й не зберігаються довгим дотиком (решта - в common.js), фото людей не друкуються */
+img{-webkit-user-drag:none;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
+@media print{.t-ph img{display:none!important}}

@@ -33,16 +33,16 @@ window.ABOUT = (function () {
      УВАГА: час прийому поки вигаданий, треба взяти з нормального графіка */
   var admin = [
     { name: "Гошкодеря Олена Вікторівна", position: "Директор ліцею", subject: "Учитель англійської мови",
-      photo: "img/teachers/GoshkoderyaOlena.JPG", phone: "", email: "", reception: [{ day: 1, time: "14:00–16:00" }, { day: 4, time: "09:00–11:00" }] },
+      photo: "https://drive.google.com/file/d/1Q4GnuN5by7X063OI1JuLiIPj6Mf4eS3B", phone: "", email: "", reception: [{ day: 1, time: "14:00–16:00" }, { day: 4, time: "09:00–11:00" }] },
     { name: "Суравцова Олена Анатоліївна", position: "Заступник директора з НВР", subject: "Учитель інформатики",
-      photo: "img/teachers/SuravtsovaOlena.JPG", phone: "", email: "", reception: [{ day: 2, time: "14:00–16:00" }] },
+      photo: "https://drive.google.com/file/d/1uXgw0rxTc6UeKchY_CKEBKyLy_HChaln", phone: "", email: "", reception: [{ day: 2, time: "14:00–16:00" }] },
     { name: "Хоменко Людмила Степанівна", position: "Заступник директора з НВР", subject: "Учитель української мови",
-      photo: "img/teachers/KhomenkoLudmila.JPG", phone: "", email: "", reception: [{ day: 3, time: "14:00–16:00" }] },
+      photo: "https://drive.google.com/file/d/1Y_bs8NdOrYS9pnDZqKUT5gbjODYbA0Xh", phone: "", email: "", reception: [{ day: 3, time: "14:00–16:00" }] },
     { name: "Коваль Яна Анатоліївна", position: "Заступник директора з ВР", subject: "Учитель англійської мови",
-      photo: "img/teachers/KovalYanna.JPG", phone: "", email: "", reception: [{ day: 5, time: "13:00–15:00" }] },
+      photo: "https://drive.google.com/file/d/1MGmvD4W9hrtJtH80Mgxsp06ohCZwtEsF", phone: "", email: "", reception: [{ day: 5, time: "13:00–15:00" }] },
     /* працює разом із заступником з виховної роботи; особистого прийому немає */
     { name: "Харьков Вадим Сергійович", position: "Педагог-організатор", subject: "Свята, конкурси, проєкти й учнівське самоврядування",
-      photo: "img/teachers/KharkovVadim.JPG", phone: "", email: "", reception: [],
+      photo: "https://drive.google.com/file/d/1eRanRtGKDKgHIX4DWF4NNilTqIJwp2IS", phone: "", email: "", reception: [],
       projects: [
         "День вчителя — постановка та кураторство виступу для вчителів",
         "L2 community — самоврядування учнів через чат-бот",

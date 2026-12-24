@@ -55,7 +55,7 @@
     var contacts = (p.phone ? '<a href="tel:' + esc(p.phone.replace(/[^\d+]/g, "")) + '">' + ICON("phone") + esc(p.phone) + "</a>" : "") +
       (p.email ? '<a href="mailto:' + esc(p.email) + '">' + ICON("mail") + esc(p.email) + "</a>" : "");
     return '<li class="adm' + (i === 0 ? " adm-lead" : "") + '">' +
-      '<span class="t-ph">' + (p.photo ? '<img src="' + esc(p.photo) + '" alt=""' + L.imgSize(p.photo) + ' loading="lazy" decoding="async">' : L.photoHTML(null)) + "</span>" +
+      '<span class="t-ph">' + (p.photo ? '<img src="' + esc(L.gsize(p.photo, 480)) + '" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" draggable="false">' : L.photoHTML(null)) + "</span>" +
       '<div class="adm-body"><span class="adm-pos">' + esc(p.position) + "</span><h4>" + esc(p.name) + "</h4>" +
       (p.subject ? '<span class="adm-sub">' + esc(p.subject) + "</span>" : "") +
       (contacts ? '<div class="adm-contacts">' + contacts + "</div>" : "") +

@@ -907,6 +907,16 @@
     document.head.appendChild(css);
   })();
 
+  /* фото не даємо зберегти звичайними способами: меню правої кнопки, довгий дотик, перетягування, Ctrl+S на сторінках з педагогами.
+     Скриншот браузер заборонити не може. Стилі до цього - в theme.css (img) */
+  document.addEventListener("contextmenu", function (e) {
+    if (e.target.closest && e.target.closest("img, .gal-item, .t-ph, .t-card, .lb-img, .gz-page")) e.preventDefault();
+  });
+  document.addEventListener("dragstart", function (e) { if (e.target.tagName === "IMG") e.preventDefault(); });
+  document.addEventListener("keydown", function (e) {
+    if ((e.ctrlKey || e.metaKey) && e.code === "KeyS" && $(".t-ph img, .lb[open]")) e.preventDefault();
+  });
+
   window.L2 = { $: $, $$: $$, esc: esc, seasonOn: seasonOn, ICON: ICON, restart: restart, plural: plural,
     reduce: reduce, mailto: mailto, openGame: openGame,
     photoHTML: photoHTML, imgSize: imgSize, siteData: siteData, gsize: gsize, lightbox: lightbox, postForm: postForm, rail: rail, lightboxOpen: function () { return !!(lb && lb.open); }, bunny: cat };

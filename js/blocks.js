@@ -96,7 +96,7 @@
     people: function (b) {
       return '<ul class="b-people">' + b.items.map(function (p) {
         var w = (p.name || "").trim().split(/\s+/), ini = ((w[0] || "").charAt(0) + (w[1] || "").charAt(0)).toUpperCase();
-        return '<li><span class="t-ph">' + (p.photo ? '<img src="' + esc(p.photo) + '" alt=""' + L.imgSize(p.photo) + ' loading="lazy" decoding="async">' : '<span class="t-ini">' + esc(ini) + "</span>") + "</span>" +
+        return '<li><span class="t-ph">' + (p.photo ? '<img src="' + esc(L.gsize(p.photo, 200)) + '" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" draggable="false">' : '<span class="t-ini">' + esc(ini) + "</span>") + "</span>" +
           '<div><span class="adm-pos">' + esc(p.role || "") + "</span><b>" + esc(p.name) + "</b>" +
           (p.hours ? "<small>" + ICON("clock") + esc(p.hours) + "</small>" : "") +
           (p.phone ? '<a href="tel:' + esc(p.phone.replace(/[^\d+]/g, "")) + '">' + ICON("phone") + esc(p.phone) + "</a>" : "") +

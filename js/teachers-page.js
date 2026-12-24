@@ -72,8 +72,8 @@
   });
 
   /* 4. картки */
-  function photo(p) {
-    if (p.photo) return '<img src="' + esc(p.photo) + '" alt=""' + L.imgSize(p.photo) + ' loading="lazy" decoding="async">';
+  function photo(p, w) {
+    if (p.photo) return '<img src="' + esc(L.gsize(p.photo, w || 480)) + '" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" draggable="false">';
     return L.photoHTML(null);
   }
   function card(p, k, withGroup) {
@@ -143,7 +143,7 @@
   function fill(k) {
     at = k;
     var p = list[k], named = !!p.name.trim();
-    $("#d-ph").innerHTML = photo(p);
+    $("#d-ph").innerHTML = photo(p, 800);
     $("#d-grp").textContent = p._g.title;
     $("#d-name").textContent = named ? p.name : PH_NAME;
     $("#d-name").classList.toggle("is-ph", !named);
