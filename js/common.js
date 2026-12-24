@@ -906,7 +906,7 @@
     if (want && !(now && now.season === want)) now = { season: want, preview: true };
     if (!now) return;
     window.L2SEASON = now;
-    var V = "20261224-1", css = document.createElement("link"), js = document.createElement("script");
+    var V = "20261224-2", css = document.createElement("link"), js = document.createElement("script");
     css.rel = "stylesheet"; css.href = "season.css?v=" + V;
     css.onload = function () { js.src = "js/season.js?v=" + V; document.body.appendChild(js); };
     document.head.appendChild(css);
